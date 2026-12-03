@@ -311,6 +311,7 @@
     "titel": "AH Broccoliroosjes",
     "url": "https://www.ah.nl/producten/product/wi226367"
   },
+  "bucatini": null,
   "bulgur": {
     "afbeelding": "img/ah/bulgur.jpg",
     "bron_afbeelding": "https://static.ah.nl/dam/product/AHI_4354523130313838363436?revLabel=1&rendition=400x400_WEBP&fileType=binary",
@@ -2787,6 +2788,17 @@
     "subschap": "Vissoep",
     "titel": "AH Vissaus",
     "url": "https://www.ah.nl/producten/product/wi496225"
+  },
+  "vlokzout en zwarte peper": {
+    "afbeelding": "img/ah/vlokzout-en-zwarte-peper.jpg",
+    "bron_afbeelding": "https://static.ah.nl/dam/product/AHI_70785f73336a685252436945464a64466b704d686d77?revLabel=1&rendition=400x400_WEBP&fileType=binary",
+    "eenheid": "40 g",
+    "id": 414875,
+    "prijs": 3.59,
+    "schap": "Soepen, sauzen, kruiden, olie",
+    "subschap": "Zwarte peper",
+    "titel": "Verstegen Zwarte peper",
+    "url": "https://www.ah.nl/producten/product/wi414875"
   },
   "volle yoghurt": {
     "afbeelding": "img/ah/volle-yoghurt.jpg",

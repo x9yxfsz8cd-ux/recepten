@@ -6869,6 +6869,123 @@
       ],
       "ovenprogramma": "Hetelucht. Zet de plaat in het midden.",
       "bron_afbeelding": "https://static.ah.nl/static/recepten/img_RAM_PRD124087_1024x748_JPG.jpg"
+    },
+    {
+      "id": "r1796278113",
+      "titel": "Pasta met gekarameliseerde sjalotten",
+      "slug": "pasta-gekarameliseerde-sjalotten",
+      "beschrijving": "Alison Romans beroemde pasta: heel veel sjalotten langzaam gekarameliseerd met knoflook, ansjovis en tomatenpuree tot een diepe, zoet-zoute saus.",
+      "afbeelding": "img/recept/pasta-gekarameliseerde-sjalotten.jpg",
+      "bereidingstijd": 45,
+      "actieve_tijd": 20,
+      "passieve_tijd": 25,
+      "moeilijkheidsgraad": "makkelijk",
+      "porties": 4,
+      "tags": [
+        "diner",
+        "Italiaans",
+        "comfort food",
+        "vis"
+      ],
+      "ingredienten": [
+        {
+          "naam": "olijfolie",
+          "hoeveelheid": 60,
+          "eenheid": "ml",
+          "ah": "olijfolie"
+        },
+        {
+          "naam": "sjalotten, in dunne ringen",
+          "hoeveelheid": 15,
+          "eenheid": "stuks",
+          "ah": "sjalotten"
+        },
+        {
+          "naam": "knoflook, in dunne plakjes",
+          "hoeveelheid": 5,
+          "eenheid": "teentjes",
+          "ah": "knoflook"
+        },
+        {
+          "naam": "rode pepervlokken",
+          "hoeveelheid": 1,
+          "eenheid": "tl",
+          "ah": "rode pepervlokken"
+        },
+        {
+          "naam": "ansjovisfilets, uitgelekt (± 12 stuks)",
+          "hoeveelheid": 50,
+          "eenheid": "g",
+          "ah": "ansjovisfilets"
+        },
+        {
+          "naam": "tomatenpuree",
+          "hoeveelheid": 130,
+          "eenheid": "g",
+          "ah": "tomatenpuree"
+        },
+        {
+          "naam": "bucatini of spaghetti",
+          "hoeveelheid": 280,
+          "eenheid": "g",
+          "ah": "bucatini"
+        },
+        {
+          "naam": "platte peterselie, fijngehakt",
+          "hoeveelheid": 30,
+          "eenheid": "g",
+          "ah": "platte peterselie"
+        },
+        {
+          "naam": "knoflook, fijngehakt (voor de topping)",
+          "hoeveelheid": 1,
+          "eenheid": "teentje",
+          "ah": "knoflook"
+        },
+        {
+          "naam": "vlokzout en zwarte peper",
+          "hoeveelheid": 0,
+          "eenheid": "naar smaak",
+          "ah": "vlokzout en zwarte peper"
+        }
+      ],
+      "stappen": [
+        {
+          "nummer": 1,
+          "tekst": "Verwarm de olijfolie in een grote hapjespan op middelhoog vuur. Voeg de sjalotten en de knoflookplakjes toe, breng op smaak met zout en peper en bak ze 15 à 20 minuten onder af en toe roeren, tot ze helemaal zacht en goudbruin gekarameliseerd zijn met krokante randjes."
+        },
+        {
+          "nummer": 2,
+          "tekst": "Roer de pepervlokken en de ansjovis erdoor en laat de ansjovis in een paar minuten uiteenvallen in de olie."
+        },
+        {
+          "nummer": 3,
+          "tekst": "Voeg de tomatenpuree toe en bak die al roerend ongeveer 5 minuten mee, tot hij donkerder wordt en een beetje aan de bodem gaat plakken. Haal de pan van het vuur. Tip: zet de helft van het mengsel apart, het is lekker op toast of door een volgende pasta en blijft in de koelkast een week goed."
+        },
+        {
+          "nummer": 4,
+          "tekst": "Kook intussen de pasta in ruim gezouten water tot net al dente. Bewaar een kop (± 250 ml) kookvocht."
+        },
+        {
+          "nummer": 5,
+          "tekst": "Doe de pasta bij de saus in de pan, met het kookvocht. Schep alles op middelhoog vuur een paar minuten om tot de saus de pasta glanzend bedekt. Proef en breng op smaak."
+        },
+        {
+          "nummer": 6,
+          "tekst": "Meng de peterselie met de fijngehakte knoflook en een snuf vlokzout, en strooi dit over de pasta."
+        }
+      ],
+      "voedingswaarden": {
+        "kcal": 530,
+        "eiwitten": 17,
+        "koolhydraten": 84,
+        "vetten": 15
+      },
+      "bron": "https://www.youtube.com/watch?v=HSVI5oqtlAo",
+      "bron_naam": "NYT Cooking — Alison Roman's Caramelized Shallot Pasta",
+      "bron_type": "url",
+      "datum_toegevoegd": "2026-12-03",
+      "bron_afbeelding": "https://i.ytimg.com/vi/HSVI5oqtlAo/maxresdefault.jpg"
     }
   ]
 }
