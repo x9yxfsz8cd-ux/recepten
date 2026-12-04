@@ -22,9 +22,27 @@ function bewaarToken(t) {
 
 function heeftToken() { return leesToken().length > 10; }
 
-function tak() {
-  // De site draait vanaf de branch waar hij op staat; schrijf naar dezelfde.
-  return window.GITHUB_TAK || 'apple-ontwerp';
+/* Naar welke branch schrijven we terug.
+
+   Dit stond hardgecodeerd op 'apple-ontwerp'. Die branch is in oktober
+   samengevoegd naar main en daarna verwijderd, en sindsdien gaf elke poging om
+   iets toe te voegen of te verwijderen een 404 — met de melding "Klopt de
+   branchnaam?", die niemand op zichzelf begreep.
+
+   Daarom nu opvragen in plaats van raden. De repo is openbaar, dus dit mag
+   zonder token; het antwoord blijft binnen de sessie bewaard. */
+let takOnthouden = null;
+
+async function tak() {
+  if (window.GITHUB_TAK) return window.GITHUB_TAK;
+  if (takOnthouden) return takOnthouden;
+  try {
+    const res = await fetch(`https://api.github.com/repos/${REPO}`, {
+      headers: { 'Accept': 'application/vnd.github+json' },
+    });
+    if (res.ok) takOnthouden = (await res.json()).default_branch || null;
+  } catch {}
+  return (takOnthouden ||= 'main');
 }
 
 async function githubVerzoek(pad, opties = {}) {
@@ -52,7 +70,7 @@ async function githubVerzoek(pad, opties = {}) {
 
 /* Haalt recepten.json op inclusief de sha, die je nodig hebt om terug te schrijven. */
 async function haalRecepten() {
-  const res = await githubVerzoek(`contents/${encodeURIComponent(BESTAND)}?ref=${tak()}`);
+  const res = await githubVerzoek(`contents/${encodeURIComponent(BESTAND)}?ref=${await tak()}`);
   const data = await res.json();
   // atob geeft bytes; via TextDecoder komen de accenten goed door
   const bytes = Uint8Array.from(atob(data.content.replace(/\n/g, '')), c => c.charCodeAt(0));
@@ -71,7 +89,7 @@ async function schrijfRecepten(json, sha, bericht) {
       message: bericht,
       content: btoa(binair),
       sha,
-      branch: tak(),
+      branch: await tak(),
     }),
   });
 }
@@ -161,7 +179,7 @@ async function bewaarFoto(recept, bestand) {
   // Bestaat er al een foto, dan hebben we zijn sha nodig om te overschrijven
   let sha;
   try {
-    const res = await githubVerzoek(`contents/${encodeURIComponent(pad)}?ref=${tak()}`);
+    const res = await githubVerzoek(`contents/${encodeURIComponent(pad)}?ref=${await tak()}`);
     sha = (await res.json()).sha;
   } catch { /* nog geen foto, dan maken we hem aan */ }
 
@@ -170,7 +188,7 @@ async function bewaarFoto(recept, bestand) {
     body: JSON.stringify({
       message: `Foto bij ${recept.titel}`,
       content: base64,
-      branch: tak(),
+      branch: await tak(),
       ...(sha ? { sha } : {}),
     }),
   });

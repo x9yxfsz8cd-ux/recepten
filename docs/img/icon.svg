@@ -4,10 +4,10 @@
   <!-- Papier en inkt komen uit style.css (de tokens grond en inkt). De vulling
        is warm in plaats van het groene accent: in een pan hoort eten te liggen,
        geen knopkleur. Van bovenaf gezien, net als elke foto in de app. -->
-  <rect width="512" height="512" fill="#F4F3EF"/>
+  <rect width="512" height="512" fill="#F2F0EA"/>
   <g transform="rotate(-38 256 256)">
-    <rect x="236" y="246" width="238" height="46" rx="23" fill="#14120F"/>
-    <circle cx="222" cy="269" r="132" fill="#14120F"/>
+    <rect x="236" y="246" width="238" height="46" rx="23" fill="#2B2721"/>
+    <circle cx="222" cy="269" r="132" fill="#2B2721"/>
     <circle cx="222" cy="269" r="84" fill="#C8552B"/>
   </g>
 </svg>

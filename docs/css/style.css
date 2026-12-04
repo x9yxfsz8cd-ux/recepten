@@ -8,17 +8,24 @@
   /* LICHT — papier, geen systeemgrijs en geen crème */
   /* De kaart is de lichtere laag, net als in donkere modus. Zo ligt hij
      zichtbaar op de pagina in plaats van erin te verdwijnen; wit-op-wit
-     met 2% verschil las als één vlak. */
-  --grond:#F4F3EF; --grond-rgb:244,243,239;
-  --laag:#FFFFFF; --laag-2:#FAFAF8;
-  --lijn:rgba(20,18,15,.11); --lijn-sterk:rgba(20,18,15,.20);
-  --inkt:#14120F;
-  --inkt-2:rgba(20,18,15,.76);   /* donkere inkt heeft méér dekking nodig */
-  --inkt-3:rgba(20,18,15,.64);   /* dan lichte inkt voor hetzelfde contrast */
+     met 2% verschil las als één vlak.
+
+     Zachter gemaakt: de kaart was helwit en de inkt bijna zwart, samen 18,7
+     contrast. Dat is ruim twee keer de strengste norm en het leest als glans.
+     Nu 14,3, met de dekking van inkt-2 en inkt-3 juist iets omhoog zodat de
+     stillere tekst niet onder de norm zakt — die zou anders van 5,63 naar
+     4,13 vallen. De accenten gingen drie punten dieper omdat ze op de nieuwe
+     ondergrond op 4,44 uitkwamen, net onder de 4,5 die ze moeten halen. */
+  --grond:#F2F0EA; --grond-rgb:242,240,234;
+  --laag:#FCFBF7; --laag-2:#F8F6F1;
+  --lijn:rgba(43,39,33,.10); --lijn-sterk:rgba(43,39,33,.18);
+  --inkt:#2B2721;
+  --inkt-2:rgba(43,39,33,.78);   /* donkere inkt heeft méér dekking nodig */
+  --inkt-3:rgba(43,39,33,.65);   /* dan lichte inkt voor hetzelfde contrast */
   --inkt-om:#FFFFFF;
-  --vlak:rgba(20,18,15,.05);
-  --actief:#1C7F3B;
-  --waarschuwing:#B2521B;
+  --vlak:rgba(43,39,33,.05);
+  --actief:#197C38;
+  --waarschuwing:#AF4F18;
   --echo:0;                      /* op papier geen vervaagde foto achter tekst */
   --titel-over:0px; --titel-op-foto:var(--inkt); --titel-schaduw:none; --scrim:0;
 
