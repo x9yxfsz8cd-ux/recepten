@@ -4,7 +4,7 @@ globalThis.localStorage = { getItem: k => opslag.has(k)?opslag.get(k):null,
   setItem:(k,v)=>opslag.set(k,String(v)), removeItem:k=>opslag.delete(k) };
 Object.defineProperty(globalThis,"navigator",{value:{},configurable:true});
 const G = new Function(fs.readFileSync('docs/js/gedeeld.js','utf8')
-  + '; return { portiesVoor, formatHoeveelheid, STANDAARD_PORTIES };')();
+  + '; return { portiesVoor, formatHoeveelheid, STANDAARD_PORTIES, isVoorraad };')();
 const rs = JSON.parse(fs.readFileSync('docs/data/recepten.json','utf8')).recepten;
 
 let ok=0, fout=0;
@@ -41,5 +41,24 @@ test('1 teentje voor 7 van 2 -> 4 (heel)', G.formatHoeveelheid(1,7,2,'teentje'),
 test('halve bol blijft een halve',         G.formatHoeveelheid(1,1,2,'bol'), '0,5');
 test('0 blijft leeg',                      G.formatHoeveelheid(0,4,2,'g'), '');
 test('100 ml gelijk aantal porties',       G.formatHoeveelheid(100,4,4,'ml'), '100');
+
+
+console.log('\n── voorraadkast: wat je moet kopen blijft staan ────────────');
+/* isVoorraad stond twee keer: winkel.html had de goede versie, recept.html nog
+   een oude die op woordbegin matchte. Daardoor vielen bloemkool, waterkers en
+   tonijn van de lijst die de receptpagina verstuurt. Staat nu in gedeeld.js. */
+[['bloemkool (of 4 mini-bloemkolen)', false], ['waterkers', false],
+ ['Tonijn in olie', false], ['blik tonijn op oliebasis (ca. 150 g)', false],
+ ['zoutarme groentebouillon', false], ['lente-uitjes, in ringetjes', false],
+ ['rode peper', false], ['uienpoeder', false], ['Ansjovis onder zout', false],
+ ['zout', true], ['zwarte peper', true], ['extra vierge olijfolie', true],
+ ['ongezouten boter', true], ['water (lauw)', true], ['boter of olijfolie', true],
+].forEach(([naam, verwacht]) =>
+  test(`"${naam}" ${verwacht ? 'is voorraad' : 'moet je kopen'}`, G.isVoorraad(naam), verwacht));
+
+console.log('\n── beide pagina\'s gebruiken dezelfde functie ──────────────');
+const paginas = ['docs/recept.html', 'docs/winkel.html'].map(f => fs.readFileSync(f, 'utf8'));
+test('geen eigen kopie meer in de pagina\'s',
+  paginas.some(p => /function isVoorraad/.test(p)), false);
 
 console.log(`\n${ok} goed, ${fout} fout`);

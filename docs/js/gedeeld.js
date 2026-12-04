@@ -103,6 +103,46 @@ function metHoofdletter(tekst) {
    '0,2 ui'. Daarom worden telbare dingen afgerond op iets wat je in je hand
    kunt houden: onder de drie op halven, daarboven op hele stuks. Gewicht en
    inhoud blijven gewoon precies. */
+/* Wat je standaard in huis hebt. Het is een aanname, dus het groepje is in
+   te klappen.
+
+   De test gaat over de hele naam, niet over losse woorden. Dat was de bug:
+   met losse woorden valt 'bloemkool' onder bloem en 'waterkers' onder water,
+   en dan verdween bij Hele geroosterde bloemkool juist het hoofdingrediënt
+   onder "heb je waarschijnlijk al". Een rode peper hoort er ook niet bij —
+   alleen gemalen peper staat in het rek, een verse peper koop je. */
+const VOORRAADKAST = new Set([
+  'zout', 'zeezout', 'zeezoutvlokken', 'zeezout vlokken', 'keukenzout',
+  'peper', 'peperkorrels', 'peper en zout', 'zout en peper',
+  'olie', 'olijfolie', 'zonnebloemolie', 'sesamolie', 'chili olie',
+  'boter', 'roomboter',
+  'water', 'kookwater', 'pasta kookwater',
+  'suiker', 'kristalsuiker', 'basterdsuiker',
+  'bloem',
+  'azijn', 'rijstazijn', 'wittewijnazijn', 'balsamicoazijn',
+]);
+
+// Bepalingen die het product zelf niet veranderen: zwarte peper is peper.
+const BEPALING = /\b(extra|vierge|vergine|goede|van goede kwaliteit|versgemalen|gemalen|grof|grove|fijne|fijn|witte|wit|zwarte|ongezouten|plantaardige|koude|lauw|naar smaak|snufje|voor \w+)\b/g;
+
+const KAST_OPEN = 'winkel_kast_open';
+function kastStaatOpen() {
+  try { return localStorage.getItem(KAST_OPEN) === '1'; } catch { return false; }
+}
+
+let recepten = [], producten = {}, gekozen = [], zoekterm = '';
+let teHalen = [];                   // wat er nu op de lijst staat
+
+function isVoorraad(naam) {
+  const kern = naam.toLowerCase()
+    .replace(/\(.*?\)/g, ' ')   // (voor de dressing), (type 00)
+    .split(',')[0]               // ', in blokjes'
+    .split(' of ')[0]            // 'boter of olijfolie'
+    .replace(BEPALING, ' ')
+    .replace(/\s+/g, ' ').trim();
+  return VOORRAADKAST.has(kern);
+}
+
 /* Hoeveel porties tonen we. Je kookt voor twee dagen, dus standaard vier.
    Een taart in een springvorm verdubbel je niet, dus daar houden we het
    aantal van het recept aan. Zet je het zelf anders, dan onthoudt hij dat.

@@ -18,6 +18,13 @@ const a = html.indexOf('const GEREEDSCHAP');
 const b = html.indexOf('function toonPreview');
 const A = new Function(html.slice(a, b) + '; return { vulAfgeleideVelden };')();
 
+/* schaalNaarPreview staat verderop in de pagina en leunt op twee variabelen
+   uit de preview; die geven we hier mee. */
+const c = html.indexOf('function schaalNaarPreview');
+const d = html.indexOf('async function opslaanRecept');
+const schaal = new Function('basisPorties', 'previewPorties',
+  html.slice(c, d) + '; return schaalNaarPreview;');
+
 const maak = (stappen, ing = [], extra = {}) => {
   const r = { stappen: stappen.map((t, i) => ({ nummer: i + 1, tekst: t })),
               ingredienten: ing.map(n => ({ naam: n, hoeveelheid: 1, eenheid: 'stuks' })),
@@ -67,6 +74,32 @@ test('een echte url geeft url',
   maak(['Bak de ui.'], [], { bron: 'https://www.ah.nl/x', bron_type: 'zomaar' }).bron_type, 'url');
 test('instagram wordt herkend',
   maak(['Bak de ui.'], [], { bron: 'https://www.instagram.com/reel/x', bron_type: 'zomaar' }).bron_type, 'instagram');
+
+
+console.log('\n── porties in de preview: hoeveelheden gaan mee ───────────');
+/* Hier werd alleen 'porties' overschreven en bleven de hoeveelheden op de
+   oude schaal staan. Dat recept rekende daarna voorgoed de helft. */
+const rec = () => ({ porties: 2, ingredienten: [
+  { naam: 'pasta', hoeveelheid: 200, eenheid: 'g' },
+  { naam: 'ui', hoeveelheid: 1, eenheid: 'stuks' },
+  { naam: 'peper', hoeveelheid: 0, eenheid: 'naar smaak' }]});
+
+let r = schaal(2, 4)(rec());
+test('porties verdubbeld', r.porties, 4);
+test('gram verdubbeld', r.ingredienten[0].hoeveelheid, 400);
+test('stuks verdubbeld', r.ingredienten[1].hoeveelheid, 2);
+test('naar smaak blijft 0', r.ingredienten[2].hoeveelheid, 0);
+
+r = schaal(2, 3)(rec());
+test('anderhalf: gram', r.ingredienten[0].hoeveelheid, 300);
+test('anderhalf: telbaar wordt een half', r.ingredienten[1].hoeveelheid, 1.5);
+
+r = schaal(4, 4)(rec());
+test('gelijk aantal laat alles met rust', r.ingredienten[0].hoeveelheid, 200);
+
+const na = schaal(2, 4)(rec());
+test('porties en hoeveelheden lopen gelijk',
+  na.ingredienten[0].hoeveelheid / na.porties, 100);
 
 console.log(`\n${ok} goed, ${fout} fout`);
 process.exit(fout ? 1 : 0);

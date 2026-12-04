@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#0B0B0A" media="(prefers-color-scheme: dark)">
   <meta name="description" content="Boodschappenlijst per recept, op schapvolgorde">
   <title>In de winkel</title>
-  <link rel="stylesheet" href="./css/style.css?v=401071">
+  <link rel="stylesheet" href="./css/style.css?v=401658">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./img/icon.svg" type="image/svg+xml">
   <link rel="icon" href="./favicon.ico" sizes="48x48">
@@ -53,8 +53,8 @@
       <svg class="ic" viewBox="0 0 24 24"><use href="#i-hart"/></svg><em>Favorieten</em></a>
   </nav>
 
-  <script src="./js/gedeeld.js?v=401071"></script>
-  <script src="./js/ingredient-icoon.js?v=401071"></script>
+  <script src="./js/gedeeld.js?v=401658"></script>
+  <script src="./js/ingredient-icoon.js?v=401658"></script>
   <script>
     /* De winkelweergave beantwoordt één vraag: ik sta hier en wil dit maken,
        wat moet ik hebben? Daarom op schapvolgorde en niet op receptvolgorde. */
@@ -72,46 +72,6 @@
       'Borrel, chips, snacks', 'Frisdrank, sappen, water', 'Koffie, thee',
       'Bier, wijn, aperitieven',
     ];
-
-    /* Wat je standaard in huis hebt. Het is een aanname, dus het groepje is in
-       te klappen.
-
-       De test gaat over de hele naam, niet over losse woorden. Dat was de bug:
-       met losse woorden valt 'bloemkool' onder bloem en 'waterkers' onder water,
-       en dan verdween bij Hele geroosterde bloemkool juist het hoofdingrediënt
-       onder "heb je waarschijnlijk al". Een rode peper hoort er ook niet bij —
-       alleen gemalen peper staat in het rek, een verse peper koop je. */
-    const VOORRAADKAST = new Set([
-      'zout', 'zeezout', 'zeezoutvlokken', 'zeezout vlokken', 'keukenzout',
-      'peper', 'peperkorrels', 'peper en zout', 'zout en peper',
-      'olie', 'olijfolie', 'zonnebloemolie', 'sesamolie', 'chili olie',
-      'boter', 'roomboter',
-      'water', 'kookwater', 'pasta kookwater',
-      'suiker', 'kristalsuiker', 'basterdsuiker',
-      'bloem',
-      'azijn', 'rijstazijn', 'wittewijnazijn', 'balsamicoazijn',
-    ]);
-
-    // Bepalingen die het product zelf niet veranderen: zwarte peper is peper.
-    const BEPALING = /\b(extra|vierge|vergine|goede|van goede kwaliteit|versgemalen|gemalen|grof|grove|fijne|fijn|witte|wit|zwarte|ongezouten|plantaardige|koude|lauw|naar smaak|snufje|voor \w+)\b/g;
-
-    const KAST_OPEN = 'winkel_kast_open';
-    function kastStaatOpen() {
-      try { return localStorage.getItem(KAST_OPEN) === '1'; } catch { return false; }
-    }
-
-    let recepten = [], producten = {}, gekozen = [], zoekterm = '';
-    let teHalen = [];                   // wat er nu op de lijst staat
-
-    function isVoorraad(naam) {
-      const kern = naam.toLowerCase()
-        .replace(/\(.*?\)/g, ' ')   // (voor de dressing), (type 00)
-        .split(',')[0]               // ', in blokjes'
-        .split(' of ')[0]            // 'boter of olijfolie'
-        .replace(BEPALING, ' ')
-        .replace(/\s+/g, ' ').trim();
-      return VOORRAADKAST.has(kern);
-    }
 
     function gekochtVoor(id) {
       try { return JSON.parse(localStorage.getItem(GEKOCHT) || '{}')[id] || []; }
@@ -413,7 +373,10 @@
       // Wie hiernaartoe komt met ?id= wil dat recept erbij, niet in plaats van.
       const id = new URLSearchParams(location.search).get('id');
       const oudLaatste = localStorage.getItem(LAATSTE);
+      // Eenmalig overnemen en daarna weghalen. Bleef hij staan, dan kwam dat
+      // ene recept na elke keer Leegmaken + herladen weer terug.
       if (!gekozen.length && oudLaatste) gekozen = [oudLaatste];
+      if (oudLaatste) { try { localStorage.removeItem(LAATSTE); } catch {} }
       if (id && !gekozen.includes(id)) gekozen.push(id);
       gekozen = gekozen.filter(x => recepten.some(r => r.id === x));
       bewaarKeuze();

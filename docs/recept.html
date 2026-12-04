@@ -14,7 +14,7 @@
   <meta property="og:type" content="article">
   <meta property="og:image" content="https://x9yxfsz8cd-ux.github.io/recepten/img/icon-512.png">
   <title>Recept</title>
-  <link rel="stylesheet" href="./css/style.css?v=401071">
+  <link rel="stylesheet" href="./css/style.css?v=401658">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./img/icon.svg" type="image/svg+xml">
   <link rel="icon" href="./favicon.ico" sizes="48x48">
@@ -68,9 +68,9 @@
       <svg class="ic" viewBox="0 0 24 24"><use href="#i-hart"/></svg><em>Favorieten</em></a>
   </nav>
 
-  <script src="./js/gedeeld.js?v=401071"></script>
-  <script src="./js/ingredient-icoon.js?v=401071"></script>
-  <script src="./js/opslag.js?v=401071"></script>
+  <script src="./js/gedeeld.js?v=401658"></script>
+  <script src="./js/ingredient-icoon.js?v=401658"></script>
+  <script src="./js/opslag.js?v=401658"></script>
 
   <script>
     let recept = null;
@@ -93,11 +93,6 @@
     // ── BOODSCHAPPENLIJST ──
     // Vaste voorraadkast: ingrediënten die je standaard in huis hebt en
     // dus NIET op de boodschappenlijst hoeven. Pas deze lijst gerust aan.
-    const VOORRAADKAST = [
-      'zout', 'peper', 'olie', 'olijfolie', 'zonnebloemolie', 'bakolie',
-      'boter', 'roomboter', 'water', 'suiker', 'bloem', 'azijn',
-      'knoflook', 'ui', 'uien'
-    ];
 
     // Naam van de Apple Shortcut die de items in Herinneringen zet
     const SHORTCUT_NAAM = 'Boodschappen';
@@ -107,10 +102,10 @@
     // alleen de Klok-app blijft doorlopen met het scherm uit.
     const SHORTCUT_TIMER = 'Kooktimer';
 
-    function isVoorraad(naam) {
-      const tokens = naam.toLowerCase().split(/[^a-zà-ÿ]+/).filter(Boolean);
-      return tokens.some(t => VOORRAADKAST.some(v => t.startsWith(v)));
-    }
+    // isVoorraad staat in gedeeld.js. Hier stond een eigen versie die op
+    // woordbegin matchte, en die liet bloemkool, waterkers, tonijn, ansjovis
+    // en lente-uitjes van de boodschappenlijst vallen — precies de fout die in
+    // winkel.html al was gerepareerd. Twee kopieën lopen uit elkaar.
 
     // Bouwt de boodschappenlijst voor de HUIDIGE porties, zonder voorraadkast-items
     function buildBoodschappen() {
@@ -406,10 +401,16 @@
       // Vervang span door input
       const input = document.createElement('input');
       input.type = 'number';
-      input.value = huidigeWaarde;
+      // formatHoeveelheid levert een komma (266,7). Een number-veld slikt alleen
+      // een punt en maakt zich anders leeg, dus je zag een leeg vakje in plaats
+      // van de huidige waarde. Dat raakte 71 van de 569 hoeveelheden.
+      input.value = String(huidigeWaarde).replace(',', '.');
       input.step = 'any';
       input.min = '0';
-      input.style.cssText = 'width:4rem;padding:0.2rem 0.4rem;font:inherit;font-size:0.9rem;font-weight:600;background:rgba(245,239,230,0.15);border:1px solid rgba(245,239,230,0.4);border-radius:4px;color:var(--card-light);text-align:right;outline:none;';
+      input.style.cssText = 'width:4rem;padding:var(--s-1) var(--s-2);font:inherit;'
+        + 'font-size:var(--t-sub);font-weight:600;background:var(--vlak);'
+        + 'border:1px solid var(--lijn-sterk);border-radius:var(--r-klein);'
+        + 'color:var(--inkt);text-align:right;outline:none;';
 
       const eenheid = ing.eenheid;
       const eenheidSpan = document.createElement('span');
@@ -422,7 +423,17 @@
       input.focus();
       input.select();
 
+      const beginWaarde = input.value;
+
       const bevestig = () => {
+        // Alleen iets doen als je de waarde echt veranderd hebt. De getoonde
+        // waarde is bij telbare dingen afgerond (15 lasagnebladen voor 8
+        // porties toont 8 bij 4), dus terugrekenen uit een ongewijzigd veld
+        // verschoof de porties naar 4,3 zodra je er alleen maar op tikte.
+        if (input.value === beginWaarde) {
+          updateIngredientHoeveelheden();
+          return;
+        }
         const nieuweWaarde = parseFloat(input.value);
         if (!nieuweWaarde || nieuweWaarde <= 0) {
           updateIngredientHoeveelheden();

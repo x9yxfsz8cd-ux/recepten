@@ -1471,6 +1471,7 @@
       "porties": 1,
       "tags": [
         "vis",
+        "snel",
         "Aziatisch",
         "diner",
         "comfort food"
@@ -2351,7 +2352,6 @@
       "porties": 3,
       "tags": [
         "vegetarisch",
-        "snel",
         "comfort food",
         "Italiaans",
         "diner"
@@ -3317,7 +3317,8 @@
         "snel",
         "Aziatisch",
         "diner",
-        "comfort food"
+        "comfort food",
+        "vlees"
       ],
       "ingredienten": [
         {
@@ -3689,7 +3690,6 @@
       "tags": [
         "vegetarisch",
         "comfort food",
-        "snel",
         "diner"
       ],
       "ingredienten": [
@@ -4176,6 +4176,7 @@
       "porties": 4,
       "tags": [
         "vegan",
+        "vegetarisch",
         "diner",
         "snel",
         "babyvriendelijk"
@@ -4460,7 +4461,7 @@
         },
         {
           "nummer": 3,
-          "tekst": "Meng de champignons, paprika, courgette en ui met olijfolie, zout en peper. Rooster 20-25 minuten in de oven tot de groenten gaar en licht gekleurd zijn. Verlaag de oventemperatuur daarna naar 200 °C hetelucht."
+          "tekst": "Meng de champignons, paprika, courgette en ui met olijfolie, zout en peper. Rooster 20-25 minuten in de oven tot de groenten gaar en licht gekleurd zijn. Verlaag de oventemperatuur daarna naar 180 °C hetelucht."
         },
         {
           "nummer": 4,
@@ -6509,6 +6510,7 @@
       "porties": 4,
       "tags": [
         "vegan",
+        "vegetarisch",
         "Aziatisch",
         "snel",
         "diner"

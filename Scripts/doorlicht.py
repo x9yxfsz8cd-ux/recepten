@@ -102,6 +102,7 @@ def getallen_en_meervoud(w):
 def controleer(r):
     """Geeft een lijst (ernst, tekst) terug. ernst: 'fout' of 'let op'."""
     uit = []
+    tags = [t.lower() for t in r.get("tags", [])]
     stapt = " ".join(s["tekst"] for s in r["stappen"])
     sp = plat(stapt)
     namen = [i["naam"] for i in r["ingredienten"]]
@@ -169,7 +170,6 @@ def controleer(r):
             uit.append(("fout", "er wordt kookwater gebruikt maar nergens apart gehouden"))
 
     # 6. Tags tegen de ingrediënten
-    tags = [t.lower() for t in r.get("tags", [])]
 
     def bevat(lijst):
         """Alleen hele woorden, en 'plantaardige spekjes' telt niet als spek.
@@ -253,6 +253,27 @@ def controleer(r):
         if minuten > (r.get("bereidingstijd") or 0) and not vrijblijvend:
             uit.append(("fout", f"stap {s['nummer']} duurt {minuten} min maar het recept "
                                 f"zegt {r.get('bereidingstijd')} min in totaal"))
+
+    # 11c. Tags die het filteren scheeftrekken
+    #      Het filter op het overzicht matcht letterlijk op de tag, dus een
+    #      vegan recept zonder 'vegetarisch' verdwijnt als je daarop filtert.
+    if "vegan" in tags and "vegetarisch" not in tags:
+        uit.append(("fout", "vegan maar niet ook vegetarisch; valt uit het filter"))
+
+    #      'snel' loopt in deze collectie van 5 tot 37 minuten. Alles boven de
+    #      40 maakt het woord betekenisloos.
+    if "snel" in tags and (r.get("bereidingstijd") or 0) > 40:
+        uit.append(("let op", f"tag 'snel' bij {r['bereidingstijd']} minuten"))
+
+    #      Vlees zonder de tag. Woordgrenzen, want 'gehakt' zit ook in
+    #      'fijngehakte peterselie' en 'grof gehakt' — dat is bereiding.
+    VLEESWOORD = re.compile(
+        r"\b(kip|kipfilet|kipdij|rundergehakt|kipgehakt|speklapjes|spekjes|"
+        r"pancetta|chorizo|worst|lamsvlees|biefstuk|shoarma|ham)\b", re.I)
+    ingnamen = " ".join(i["naam"] for i in r["ingredienten"])
+    plantaardig = re.search(r"\bterra\b|plantaardig|vegan|vega\b", ingnamen, re.I)
+    if VLEESWOORD.search(ingnamen) and "vlees" not in tags and not plantaardig:
+        uit.append(("let op", f"bevat {VLEESWOORD.search(ingnamen).group(0)} maar heeft geen tag 'vlees'"))
 
     # 12. Foto's. Het overzicht maakt van img/recept/x.jpg zelf img/kaart/x.jpg;
     #     staat een foto ergens anders, dan laadt een kaartje stil de volle

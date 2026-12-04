@@ -7,13 +7,13 @@
   <meta name="theme-color" content="#0B0B0A" media="(prefers-color-scheme: dark)">
   <meta name="description" content="Recept toevoegen uit een link, foto of tekst">
   <title>Recept toevoegen</title>
-  <link rel="stylesheet" href="./css/style.css?v=401071">
+  <link rel="stylesheet" href="./css/style.css?v=401658">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./img/icon.svg" type="image/svg+xml">
   <link rel="icon" href="./favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="./img/icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <script src="./js/opslag.js?v=401071"></script>
+  <script src="./js/opslag.js?v=401658"></script>
   <style>
     /* Deze pagina had een eigen opmaak met eigen maten, en verwees naar
        var(--serif) die sinds de herziening niet meer bestaat. Nu staat alles
@@ -822,8 +822,10 @@ BELANGRIJKE REGELS:
         const tekst = afgerond % 1 === 0 ? String(afgerond | 0) : String(afgerond);
         li.querySelector('.ingredient-hoeveelheid').textContent = `${tekst} ${ing.eenheid}`;
       });
-      // Update ook het portie-aantal in het recept dat wordt opgeslagen
-      huidigRecept.porties = previewPorties;
+      // Het recept zelf blijft op basisPorties staan. Hier alleen porties
+      // overschrijven zou de hoeveelheden op de oude schaal laten: dan staat er
+      // 'porties: 4' met de hoeveelheden voor 2, en rekent de app voorgoed de
+      // helft. Het omrekenen gebeurt bij het opslaan, in één keer.
     }
 
     document.getElementById('pv-min').addEventListener('click', () => {
@@ -836,9 +838,30 @@ BELANGRIJKE REGELS:
 
     // ── OPSLAAN ──
 
+    /* Zet het recept om naar het aantal porties dat in de preview staat.
+       Telbare dingen worden heel of half, de rest op één decimaal — zelfde
+       afronding als formatHoeveelheid in gedeeld.js. */
+    function schaalNaarPreview(r) {
+      if (previewPorties === basisPorties) return r;
+      const factor = previewPorties / basisPorties;
+      const telbaar = ['stuks','teentje','teentjes','takjes','blaadjes','bosje',
+                       'blik','bol','stengel','plakken','bollen'];
+      r.ingredienten = r.ingredienten.map(ing => {
+        if (!ing.hoeveelheid || ing.eenheid === 'naar smaak') return ing;
+        let w = ing.hoeveelheid * factor;
+        w = telbaar.includes(String(ing.eenheid).toLowerCase())
+          ? (w >= 3 ? Math.round(w) : Math.max(0.5, Math.round(w * 2) / 2))
+          : Math.round(w * 10) / 10;
+        return { ...ing, hoeveelheid: w };
+      });
+      r.porties = previewPorties;
+      return r;
+    }
+
     async function opslaanRecept() {
       if (!huidigRecept) return;
       huidigRecept.bron_naam = document.getElementById('pv-bron').value.trim();
+      schaalNaarPreview(huidigRecept);
 
       if (!heeftToken()) {
         toonStatus('Eenmalig een GitHub-token nodig om op te slaan.', 'laden');
