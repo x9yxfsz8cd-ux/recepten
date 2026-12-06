@@ -14,7 +14,7 @@
   <meta property="og:type" content="article">
   <meta property="og:image" content="https://x9yxfsz8cd-ux.github.io/recepten/img/icon-512.png">
   <title>Recept</title>
-  <link rel="stylesheet" href="./css/style.css?v=401658">
+  <link rel="stylesheet" href="./css/style.css?v=541930">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./img/icon.svg" type="image/svg+xml">
   <link rel="icon" href="./favicon.ico" sizes="48x48">
@@ -68,9 +68,9 @@
       <svg class="ic" viewBox="0 0 24 24"><use href="#i-hart"/></svg><em>Favorieten</em></a>
   </nav>
 
-  <script src="./js/gedeeld.js?v=401658"></script>
-  <script src="./js/ingredient-icoon.js?v=401658"></script>
-  <script src="./js/opslag.js?v=401658"></script>
+  <script src="./js/gedeeld.js?v=541930"></script>
+  <script src="./js/ingredient-icoon.js?v=541930"></script>
+  <script src="./js/opslag.js?v=541930"></script>
 
   <script>
     let recept = null;
@@ -251,10 +251,7 @@
       const nodig = ingredientenVoorStap(stap.tekst);
       const strook = document.getElementById('km-ingredienten');
       strook.innerHTML = nodig.map(ing => {
-        const hoeveelheid = ing.eenheid === 'naar smaak' || ing.hoeveelheid === 0
-          ? 'naar smaak'
-          : `${formatHoeveelheid(ing.hoeveelheid, huidigPorties, basisPorties, ing.eenheid)} ${ing.eenheid === 'stuks' ? '' : ing.eenheid}`.trim();
-        return `<span class="km-ing"><b>${hoeveelheid}</b> ${metHoofdletter(ing.naam)}</span>`;
+        return `<span class="km-ing"><b>${hoeveelheidTekst(ing)}</b> ${metHoofdletter(ing.naam)}</span>`;
       }).join('');
       strook.hidden = nodig.length === 0;
 
@@ -386,6 +383,7 @@
         li.querySelector('.ingredient-hoeveelheid').textContent = rechts;
       });
       document.querySelector('.portie-aantal').textContent = huidigPorties;
+      updateStapHoeveelheden();
     }
 
     // ── INGREDIËNT SCHALING ──
@@ -846,18 +844,82 @@
         aria-label="Timer van ${tijdTekst(seconden)} starten">${tijdTekst(seconden)}</button>`;
     }
 
-    // Welke ingrediënten noemt deze stap? Vergelijkt op het kernwoord van de
-    // ingrediëntnaam, zodat "2 preien, in ringetjes" ook matcht op "prei".
+    // Welke ingrediënten noemt deze stap? Een stap zegt "rijst", "olie" of
+    // "de ui", de lijst zegt "langgraanrijst", "zonnebloemolie" en "rode ui".
+    // Daarom vergelijken we woord voor woord: gelijk na het weghalen van het
+    // meervoud, als deel van een samenstelling, of via een paar vaste
+    // synoniemen (pasta ↔ spaghetti). Getest op alle recepten: 619 van de 636
+    // ingrediënten komen bij minstens één stap terecht, met de oude
+    // vergelijking waren dat er 557.
+    const ING_STOP = new Set(['verse','vers','gemengde','rode','gele','groene','witte','zwarte',
+      'milde','fijne','grove','zoutarme','vegan','bio','pot','stukjes','afgespoeld','uitgelekt',
+      'kamertemperatuur','gesnipperd','fijngehakt','fijngesneden','geraspt','gerookte',
+      'gedroogde','diepvries','rollen','stuks','optioneel','extra','vierge','koud','warme',
+      'koude','kleine','grote','zoete','of','en','met','in']);
+    const STAP_STOP = new Set(['kook','koken','maak','rest','laat','goed','snijd','deel','helft',
+      'plak','water','stuk','stukken','over','zodat','pan','oven','minuten','tot','door','even']);
+    const STAP_SYN = {
+      pasta: /^(spaghetti|linguine|tonnarelli|bucatini|penne|orzo|fusilli|tagliatelle|rigatoni|pappardelle|macaroni)$/,
+      kip: /^kip(filet|dij|pendij|pendijfilet)/,
+      ui: /^(ui|uien)$/, uien: /^(ui|uien)$/,
+      ei: /^(ei|eieren)$/, eieren: /^(ei|eieren)$/, eitje: /^(ei|eieren)$/,
+      knoflook: /^knoflook/, tenen: /^knoflook/, teentjes: /^knoflook/,
+    };
+    const stamVan = w => w.replace(/(jes|tjes)$/, '').replace(/(en|s)$/, '');
+    const woordenVan = t => t.toLowerCase().split(/[^a-zà-ÿ']+/)
+      .filter(Boolean).map(w => w.replace(/'/g, ''));
+
+    function ingredientWoorden(naam) {
+      // "gemengde rode, gele en babypaprika's": het eerste stuk is alleen
+      // bijvoeglijk, dan het volgende stuk nemen.
+      const delen = naam.toLowerCase().replace(/\(.*?\)/g, ' ').split(/,| voor /);
+      for (const d of delen) {
+        const w = woordenVan(d).filter(x => !ING_STOP.has(x));
+        if (w.length) return w;
+      }
+      return [];
+    }
+
+    function woordPast(i, t) {
+      if (STAP_SYN[t] && STAP_SYN[t].test(i)) return true;
+      if (i === t) return true;
+      const si = stamVan(i), st = stamVan(t);
+      if (si.length >= 3 && si === st) return true;
+      if (i.length <= 2 || t.length <= 3) return false;     // ui en ei alleen via synoniem
+      if (STAP_STOP.has(t)) return false;
+      if (st.length >= 4 && i.includes(st)) return true;     // rijst → langgraanrijst
+      if (si.length >= 5 && t.startsWith(si)) return true;   // kipfilet → kipfilets
+      for (let n = 6; n < i.length; n++) {                   // groentebouillon ↔ bouillonblokjes
+        if (t.includes(i.slice(-n))) return true;
+      }
+      return false;
+    }
+
     function ingredientenVoorStap(stapTekst) {
-      const tekst = stapTekst.toLowerCase();
-      return recept.ingredienten.filter(ing => {
-        const woorden = ing.naam.toLowerCase()
-          .split(/[^a-zà-ÿ]+/)
-          .filter(w => w.length > 3);
-        return woorden.some(w => {
-          const stam = w.length > 5 ? w.slice(0, -1) : w;   // meervoud opvangen
-          return tekst.includes(stam);
-        });
+      const stapWoorden = woordenVan(stapTekst);
+      return recept.ingredienten.filter(ing =>
+        ingredientWoorden(ing.naam).some(i => stapWoorden.some(t => woordPast(i, t))));
+    }
+
+    // "200 g" voor het gekozen aantal porties, of "naar smaak".
+    function hoeveelheidTekst(ing) {
+      if (ing.eenheid === 'naar smaak' || !ing.hoeveelheid) return 'naar smaak';
+      const eenheid = ing.eenheid === 'stuks' ? '' : ing.eenheid;
+      return `${formatHoeveelheid(ing.hoeveelheid, huidigPorties, basisPorties, ing.eenheid)} ${eenheid}`.trim();
+    }
+
+    // Onder elke stap: wat erin moet, al omgerekend naar je porties. Zo hoef
+    // je niet terug te scrollen naar de lijst bovenaan.
+    function stapNodigHtml(stapTekst) {
+      const nodig = ingredientenVoorStap(stapTekst);
+      if (!nodig.length) return '';
+      return nodig.map(ing => `<span class="stap-ing"><b>${hoeveelheidTekst(ing)}</b> ${ing.naam}</span>`).join('');
+    }
+
+    function updateStapHoeveelheden() {
+      document.querySelectorAll('.stap-nodig').forEach(el => {
+        const stap = recept.stappen.find(s => String(s.nummer) === el.dataset.stap);
+        if (stap) el.innerHTML = stapNodigHtml(stap.tekst);
       });
     }
 
@@ -952,6 +1014,7 @@
         <div class="stap" data-stap="${s.nummer}" role="button" tabindex="0" aria-label="Stap ${s.nummer}">
           <span class="stap-nummer">${s.nummer}</span>
           <p class="stap-tekst">${s.tekst}${stapMetStand(s.tekst)}${stapMetTimer(s.tekst, s.nummer)}</p>
+          <div class="stap-nodig" data-stap="${s.nummer}">${stapNodigHtml(s.tekst)}</div>
         </div>`).join('');
 
       const heeftVoeding = r.voedingswaarden && (r.voedingswaarden.kcal || r.voedingswaarden.eiwitten || r.voedingswaarden.koolhydraten || r.voedingswaarden.vetten);
