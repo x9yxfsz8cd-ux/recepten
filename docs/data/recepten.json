@@ -335,7 +335,7 @@
         },
         {
           "nummer": 4,
-          "tekst": "Voeg de champignons en 100-150 ml water aan de gnocchi toe en rasp de helft van de kaas erboven. Roer totdat een romige saus ontstaat en voeg indien nodig extra water toe. Proef en breng op smaak met peper en zout."
+          "tekst": "Voeg de champignons en 100 ml water aan de gnocchi toe en rasp de helft van de kaas erboven. Roer totdat een romige saus ontstaat en voeg indien nodig extra water toe. Proef en breng op smaak met peper en zout."
         },
         {
           "nummer": 5,
@@ -1031,7 +1031,7 @@
         },
         {
           "naam": "olijfolie",
-          "hoeveelheid": 2,
+          "hoeveelheid": 1,
           "eenheid": "el",
           "ah": "olijfolie"
         },
@@ -2377,7 +2377,7 @@
         },
         {
           "naam": "droge gist",
-          "hoeveelheid": 1.5,
+          "hoeveelheid": 5,
           "eenheid": "g",
           "ah": "droge gist"
         },
@@ -2564,7 +2564,7 @@
         },
         {
           "nummer": 5,
-          "tekst": "Haal de gegrilde knoflook uit zijn schil, voeg samen met gegrilde paprika in een hoge kom, voeg 2 el olijfolie, 1/2 tl gerookt paprikapoeder en de geraspte Grana Padano toe en mix met staafmixer tot pasta, voeg aan risotto toe en meng goed door."
+          "tekst": "Haal de gegrilde knoflook uit zijn schil, voeg samen met gegrilde paprika in een hoge kom, voeg 2 el olijfolie, het gerookt paprikapoeder en de geraspte Grana Padano toe en mix met staafmixer tot pasta, voeg aan risotto toe en meng goed door."
         },
         {
           "nummer": 6,
@@ -2572,7 +2572,7 @@
         },
         {
           "nummer": 7,
-          "tekst": "Pluk basilicumblaadjes en snijd grof, meng tomaatblokjes met helft basilicum in een kom, voeg 1/2 el extra vierge olijfolie toe en breng op smaak met peper en zout."
+          "tekst": "Pluk basilicumblaadjes en snijd grof, meng tomaatblokjes met helft basilicum in een kom, voeg 2 el extra vierge olijfolie toe en breng op smaak met peper en zout."
         },
         {
           "nummer": 8,
@@ -5258,11 +5258,11 @@
         },
         {
           "nummer": 5,
-          "tekst": "Schep de bimi, sperziebonen en splijtkool in een schaal om met de ras el hanout, de olijfolie, de knoflook en het zeezout. Verdeel dit mengsel over de bulgur en zet het geheel 25 minuten in de oven."
+          "tekst": "Schep de bimi, sperziebonen en splijtkool in een schaal om met de ras el hanout, de olijfolie, de knoflook en de helft van het zeezout. Verdeel dit mengsel over de bulgur en zet het geheel 25 minuten in de oven."
         },
         {
           "nummer": 6,
-          "tekst": "Roer intussen voor de dressing de geraspte citroenschil, het citroensap, de olijfolie, het zeezout en de zwarte peper door elkaar."
+          "tekst": "Roer intussen voor de dressing de geraspte citroenschil, het citroensap, de olijfolie, de rest van het zeezout en de zwarte peper door elkaar."
         },
         {
           "nummer": 7,
@@ -5611,6 +5611,12 @@
           "hoeveelheid": 1,
           "eenheid": "stuks",
           "ah": "rode chilipeper"
+        },
+        {
+          "naam": "gember (voor de dressing), geraspt (2 cm)",
+          "hoeveelheid": 1,
+          "eenheid": "stuks",
+          "ah": "gember"
         },
         {
           "naam": "teentjes knoflook (voor de dressing), geraspt",

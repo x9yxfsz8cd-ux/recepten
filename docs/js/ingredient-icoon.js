@@ -10,7 +10,7 @@ const INGREDIENT_ICONEN = [
   { sleutel: 'olie',     woorden: ['olie', 'olijfolie', 'zonnebloemolie', 'sesamolie'] },
   { sleutel: 'kruiden',  woorden: ['kruiden', 'oregano', 'tijm', 'basilicum', 'peterselie',
                                    'dille', 'bieslook', 'salie', 'dragon', 'rozemarijn',
-                                   'za', 'paprikapoeder', 'komijn', 'kaneel', 'nootmuskaat'] },
+                                   'zaatar', 'paprikapoeder', 'komijn', 'kaneel', 'nootmuskaat'] },
   { sleutel: 'citroen',  woorden: ['citroen', 'limoen', 'citroensap'] },
   { sleutel: 'azijn',    woorden: ['azijn', 'balsamico'] },
   { sleutel: 'suiker',   woorden: ['suiker', 'honing', 'siroop', 'maple'] },
@@ -66,7 +66,11 @@ const ICOON_PADEN = {
 
 /* Welk icoon past bij deze ingrediëntnaam? Null als we het niet weten. */
 function ingredientIcoon(naam) {
-  const woorden = String(naam).toLowerCase().split(/[^a-zà-ÿ]+/).filter(Boolean);
+  // Apostroffen eruit vóór het splitsen, anders valt za'atar uiteen in 'za'
+  // en 'atar'. Daar stond 'za' voor in de lijst, en dat matchte op woordbegin
+  // ook zalm, zak spinazie en zachte boter — allemaal een kruidentakje.
+  const woorden = String(naam).toLowerCase().replace(/['’]/g, '')
+    .split(/[^a-zà-ÿ]+/).filter(Boolean);
   for (const { sleutel, woorden: lijst } of INGREDIENT_ICONEN) {
     const raak = woorden.some(w => lijst.some(v =>
       w === v || w.startsWith(v) || (v.length >= 6 && w.includes(v))));

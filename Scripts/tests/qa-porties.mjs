@@ -61,4 +61,15 @@ const paginas = ['docs/recept.html', 'docs/winkel.html'].map(f => fs.readFileSyn
 test('geen eigen kopie meer in de pagina\'s',
   paginas.some(p => /function isVoorraad/.test(p)), false);
 
+
+console.log('\n── icoontjes: woordbegin mag niet alles vangen ────────────');
+/* 'za' stond in de kruidenlijst voor za'atar, en matchte op woordbegin ook
+   zalm, zak spinazie en zachte boter. Die kregen een kruidentakje. */
+const I = new Function(fs.readFileSync('docs/js/ingredient-icoon.js','utf8')
+  + '; return ingredientIcoon;')();
+[['zalm', null], ['zalmfilets', null], ['zak spinazie', null],
+ ['zachte boter', 'boter'], ["za'atar", 'kruiden'], ['zout', 'zout'],
+ ['zwarte peper', 'peper'],
+].forEach(([naam, verwacht]) => test(`icoon voor "${naam}"`, I(naam), verwacht));
+
 console.log(`\n${ok} goed, ${fout} fout`);
