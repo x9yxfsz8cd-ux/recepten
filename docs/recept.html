@@ -14,7 +14,7 @@
   <meta property="og:type" content="article">
   <meta property="og:image" content="https://x9yxfsz8cd-ux.github.io/recepten/img/icon-512.png">
   <title>Recept</title>
-  <link rel="stylesheet" href="./css/style.css?v=973100">
+  <link rel="stylesheet" href="./css/style.css?v=003952">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./img/icon.svg" type="image/svg+xml">
   <link rel="icon" href="./favicon.ico" sizes="48x48">
@@ -68,9 +68,9 @@
       <svg class="ic" viewBox="0 0 24 24"><use href="#i-hart"/></svg><em>Favorieten</em></a>
   </nav>
 
-  <script src="./js/gedeeld.js?v=973100"></script>
-  <script src="./js/ingredient-icoon.js?v=973100"></script>
-  <script src="./js/opslag.js?v=973100"></script>
+  <script src="./js/gedeeld.js?v=003952"></script>
+  <script src="./js/ingredient-icoon.js?v=003952"></script>
+  <script src="./js/opslag.js?v=003952"></script>
 
   <script>
     let recept = null;
@@ -187,32 +187,54 @@
 
     // ── INGREDIËNT AFVINKEN ──
 
-    function toggleIngredient(index) {
-      const key = ingSleutel();
-      const gedaan = laadAfgevinkt(key);
-      const idx = gedaan.indexOf(index);
-      if (idx === -1) gedaan.push(index);
-      else gedaan.splice(idx, 1);
-      slaAfgevinktOp(key, gedaan);
+    /* Afvinken op naam, niet op positie.
 
-      const li = document.querySelectorAll('.ingredienten-lijst li')[index];
-      if (li) {
-        const aan = gedaan.includes(index);
+       Stond een vinkje op index 3, dan wees dat na het bijwerken van een recept
+       naar het ingrediënt dat tóén op plek 3 stond. Je zag dan iets afgevinkt
+       dat je niet had afgevinkt. De naam verschuift niet mee. */
+    function ingNaamSleutel(ing) {
+      return String(ing && ing.naam || '').toLowerCase()
+        .replace(/\(.*?\)/g, ' ').split(',')[0].replace(/\s+/g, ' ').trim();
+    }
+
+    /* Wat er bewaard staat kan nog de oude lijst met posities zijn. Eén keer
+       omzetten naar namen, daarna is het bestendig. */
+    function gedaanIngredienten() {
+      const ruw = laadAfgevinkt(ingSleutel());
+      if (!ruw.some(x => typeof x === 'number')) return ruw.map(String);
+      const omgezet = ruw.map(x => typeof x === 'number'
+        ? ingNaamSleutel(recept.ingredienten[x]) : String(x)).filter(Boolean);
+      slaAfgevinktOp(ingSleutel(), omgezet);
+      return omgezet;
+    }
+
+    function toggleIngredient(index) {
+      const sleutel = ingNaamSleutel(recept.ingredienten[index]);
+      if (!sleutel) return;
+      const gedaan = gedaanIngredienten();
+      const i = gedaan.indexOf(sleutel);
+      if (i === -1) gedaan.push(sleutel); else gedaan.splice(i, 1);
+      slaAfgevinktOp(ingSleutel(), gedaan);
+
+      const aan = i === -1;
+      // Hetzelfde ingrediënt kan twee keer in de lijst staan (olie voor de
+      // groenten en olie voor de dressing); die vinken samen af.
+      document.querySelectorAll('.ingredienten-lijst li').forEach((li, n) => {
+        if (ingNaamSleutel(recept.ingredienten[n]) !== sleutel) return;
         li.classList.toggle('ing--gedaan', aan);
         const v = li.querySelector('.vink');
         if (v) v.setAttribute('aria-pressed', String(aan));
-      }
+      });
       werkBadgesBij();
     }
 
     function herstelIngredienten() {
-      const gedaan = laadAfgevinkt(ingSleutel());
-      const items = document.querySelectorAll('.ingredienten-lijst li');
-      gedaan.forEach(i => {
-        if (!items[i]) return;
-        items[i].classList.add('ing--gedaan');
-        const v = items[i].querySelector('.vink');
-        if (v) v.setAttribute('aria-pressed', 'true');
+      const gedaan = gedaanIngredienten();
+      document.querySelectorAll('.ingredienten-lijst li').forEach((li, n) => {
+        const aan = gedaan.includes(ingNaamSleutel(recept.ingredienten[n]));
+        li.classList.toggle('ing--gedaan', aan);
+        const v = li.querySelector('.vink');
+        if (v) v.setAttribute('aria-pressed', String(aan));
       });
       werkBadgesBij();
     }
@@ -282,11 +304,20 @@
       }
 
       // Voortgangsdots
+      // Aantikbaar, zodat je even terug kunt naar een stap om iets na te lezen
+      // zonder er doorheen te hoeven bladeren.
       const dots = document.getElementById('km-voortgang');
       dots.innerHTML = stappen.map((_, i) => {
         const klasse = i < huidigeStap ? 'gedaan' : i === huidigeStap ? 'actief' : '';
-        return `<div class="km-dot ${klasse}"></div>`;
+        return `<button type="button" class="km-dot ${klasse}" data-naar="${i}"
+                  aria-label="Naar stap ${i + 1}"></button>`;
       }).join('');
+      dots.querySelectorAll('[data-naar]').forEach(b =>
+        b.addEventListener('click', () => {
+          huidigeStap = +b.dataset.naar;
+          onthoudKookStap();
+          updateKookmodus();
+        }));
 
       // Knoppen
       const vorigeBtn = document.getElementById('km-vorige');
@@ -328,10 +359,22 @@
       }, { passive: true });
     }
 
+    /* Waar je gebleven was. Leg je je telefoon weg of komt er een telefoontje
+       tussendoor, dan begon je anders weer bij stap 1. */
+    function kookStapSleutel() { return `kookstap_${recept.id}`; }
+
+    function onthoudKookStap() {
+      try { localStorage.setItem(kookStapSleutel(), String(huidigeStap)); } catch {}
+    }
+
     function openKookmodus() {
-      huidigeStap = 0;
+      let hervat = 0;
+      try { hervat = parseInt(localStorage.getItem(kookStapSleutel()) || '0', 10) || 0; } catch {}
+      // Niet verder dan het recept lang is, voor het geval stappen zijn gewijzigd
+      huidigeStap = Math.min(Math.max(hervat, 0), recept.stappen.length - 1);
       document.getElementById('km-recept-titel').textContent = recept.titel;
       document.getElementById('kookmodus-overlay').classList.add('actief');
+      document.body.classList.add('kookt');
       updateKookmodus();
       koppelKookGebaren();
       vraagWakeLock();
@@ -339,22 +382,25 @@
 
     function sluitKookmodus() {
       document.getElementById('kookmodus-overlay').classList.remove('actief');
+      document.body.classList.remove('kookt');
       geefWakeLockVrij();
     }
 
     document.getElementById('km-sluiten').addEventListener('click', sluitKookmodus);
 
     document.getElementById('km-vorige').addEventListener('click', () => {
-      if (huidigeStap > 0) { huidigeStap--; updateKookmodus(); }
+      if (huidigeStap > 0) { huidigeStap--; onthoudKookStap(); updateKookmodus(); }
     });
 
     document.getElementById('km-volgende').addEventListener('click', () => {
       if (huidigeStap < recept.stappen.length - 1) {
         huidigeStap++;
+        onthoudKookStap();
         updateKookmodus();
       } else {
         // Laatste stap: dit is het moment waarop we weten dat je het maakte
         noteerGemaakt(recept.id);
+        try { localStorage.removeItem(kookStapSleutel()); } catch {}
         const regel = document.querySelector('#gemaakt-regel span');
         if (regel) regel.textContent = gemaaktLangeTekst(recept.id);
         sluitKookmodus();
@@ -1159,6 +1205,8 @@
           <div class="recept-voet">
             ${bron}
             <button class="print-btn" id="print-btn">Print recept</button>
+            <a class="verwijder-btn" id="bewerk-knop" style="text-decoration:none"
+               href="./import.html?bewerk=${r.id}">Dit recept bewerken</a>
             <button class="verwijder-btn" id="verwijder-btn">Verwijder dit recept</button>
             <p class="verwijder-uitleg" id="verwijder-uitleg" hidden></p>
           </div>

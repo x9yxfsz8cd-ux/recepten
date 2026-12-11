@@ -34,7 +34,7 @@ globalThis.fetch = async (url, opties = {}) => {
 };
 
 const code = fs.readFileSync('docs/js/opslag.js', 'utf8');
-const A = new Function(code + '; return { tak, verwijderRecept, bewaarRecept, haalRecepten };')();
+const A = new Function(code + '; return { tak, verwijderRecept, bewaarRecept, haalRecepten, vergeetRecept };')();
 
 console.log('── branch wordt opgevraagd, niet geraden ──────────────────');
 test('tak() geeft de standaardbranch', await A.tak(), 'main');
@@ -56,6 +56,28 @@ test('branch in de body is main', JSON.parse(put.opties.body).branch, 'main');
 console.log('\n── window.GITHUB_TAK wint als hij gezet is ────────────────');
 globalThis.window.GITHUB_TAK = 'proefbranch';
 test('override werkt', await A.tak(), 'proefbranch');
+
+
+console.log('\n── verwijderen laat niets achter op dit toestel ───────────');
+/* Porties, vinkjes, favorieten en de Mae-stand bevatten het recept-id, dus wat
+   blijft staan is voorgoed onbereikbaar. */
+opslag.set('porties_r001', '6');
+opslag.set('ing_r001', '["pasta"]');
+opslag.set('stappen_r001', '[1,2]');
+opslag.set('mae_r001', '1');
+opslag.set('kookstap_r001', '3');
+opslag.set('gekocht', JSON.stringify({ r001: ['0'], r002: ['1'] }));
+opslag.set('gekookt', JSON.stringify({ r001: { aantal: 2 }, r002: { aantal: 1 } }));
+opslag.set('favorieten', JSON.stringify(['r001', 'r002']));
+opslag.set('winkel_gekozen', JSON.stringify(['r001', 'r002']));
+
+A.vergeetRecept('r001');
+['porties_r001', 'ing_r001', 'stappen_r001', 'mae_r001', 'kookstap_r001'].forEach(k =>
+  test(`${k} is weg`, opslag.get(k) ?? null, null));
+test('gekocht: alleen r001 weg', Object.keys(JSON.parse(opslag.get('gekocht'))), ['r002']);
+test('gekookt: alleen r001 weg', Object.keys(JSON.parse(opslag.get('gekookt'))), ['r002']);
+test('favorieten: alleen r001 weg', JSON.parse(opslag.get('favorieten')), ['r002']);
+test('winkelkeuze: alleen r001 weg', JSON.parse(opslag.get('winkel_gekozen')), ['r002']);
 
 console.log(`\n${ok} goed, ${fout} fout`);
 process.exit(fout ? 1 : 0);

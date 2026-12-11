@@ -7,13 +7,13 @@
   <meta name="theme-color" content="#0B0B0A" media="(prefers-color-scheme: dark)">
   <meta name="description" content="Recept toevoegen uit een link, foto of tekst">
   <title>Recept toevoegen</title>
-  <link rel="stylesheet" href="./css/style.css?v=973100">
+  <link rel="stylesheet" href="./css/style.css?v=003952">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./img/icon.svg" type="image/svg+xml">
   <link rel="icon" href="./favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="./img/icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <script src="./js/opslag.js?v=973100"></script>
+  <script src="./js/opslag.js?v=003952"></script>
   <style>
     /* Deze pagina had een eigen opmaak met eigen maten, en verwees naar
        var(--serif) die sinds de herziening niet meer bestaat. Nu staat alles
@@ -22,6 +22,17 @@
 
     .import-wrap{ max-width:44rem; margin:0 auto; padding:0 var(--marge) var(--s-9) }
     .import-kop{ padding:var(--s-6) 0 var(--s-5) }
+
+    /* Bewerkbare velden: een rustige onderstreping, zodat je ziet dat je erin
+       kunt tikken zonder dat de preview een formulier wordt. */
+    .bewerkbaar{ border-bottom:1px dashed var(--lijn-sterk); outline:none;
+      padding-bottom:1px; min-width:2ch; display:inline-block }
+    .bewerkbaar:focus{ border-bottom-style:solid; border-bottom-color:var(--inkt);
+      background:var(--vlak); border-radius:var(--r-klein) }
+    .pv-weg{ margin-left:auto; border:none; background:none; color:var(--inkt-3);
+      font-size:var(--t-body); line-height:1; cursor:pointer; padding:0 var(--s-2);
+      flex-shrink:0 }
+    .pv-weg:hover{ color:var(--waarschuwing) }
     .import-titel{ font-size:var(--t-kop); font-weight:700; letter-spacing:-.03em;
       line-height:1.1 }
     .import-sub{ font-size:var(--t-sub); color:var(--inkt-3); margin-top:var(--s-2) }
@@ -751,6 +762,41 @@ BELANGRIJKE REGELS:
       }
     }
 
+    /* Of de preview aanpasbaar is. Aan bij ?bewerk=<id>, of als je op
+       Bewerken tikt na een gewone import. */
+    let bewerkModus = false;
+
+    /* Haalt terug wat er in de preview staat. Eén plek, zodat weghalen,
+       porties wijzigen en opslaan allemaal met dezelfde waarden werken. */
+    function leesPreviewTerug() {
+      if (!bewerkModus || !huidigRecept) return;
+      const titel = document.getElementById('pv-titel').textContent.trim();
+      if (titel) huidigRecept.titel = titel;
+
+      document.querySelectorAll('#pv-ingredienten li').forEach(li => {
+        const ing = huidigRecept.ingredienten[+li.dataset.i];
+        if (!ing) return;
+        const naam = li.querySelector('.ingredient-naam').textContent.trim();
+        if (naam) ing.naam = naam;
+        // "200 g", "1,5 el", "naar smaak" — getal en eenheid weer uit elkaar
+        const h = li.querySelector('.ingredient-hoeveelheid').textContent.trim();
+        const m = h.match(/^([\d.,]+)\s*(.*)$/);
+        if (m) {
+          ing.hoeveelheid = parseFloat(m[1].replace(',', '.')) || 0;
+          if (m[2]) ing.eenheid = m[2].trim();
+        } else if (h) {
+          ing.hoeveelheid = 0; ing.eenheid = h;
+        }
+      });
+
+      document.querySelectorAll('#pv-stappen .preview-stap').forEach(div => {
+        const st = huidigRecept.stappen[+div.dataset.i];
+        if (!st) return;
+        const tekst = div.querySelectorAll('span')[1].textContent.trim();
+        if (tekst) st.tekst = tekst;
+      });
+    }
+
     function toonPreview(r) {
       const afbEl = document.getElementById('pv-afbeelding');
       if (r.afbeelding) {
@@ -787,14 +833,49 @@ BELANGRIJKE REGELS:
       document.getElementById('pv-tags').innerHTML =
         r.tags.map(t => `<span class="tag">${t}</span>`).join('');
 
-      document.getElementById('pv-ingredienten').innerHTML = r.ingredienten.map(ing => {
+      /* In bewerkmodus zijn de tekstvelden aanpasbaar. contenteditable in
+         plaats van losse invoervelden: zo blijft de preview er precies
+         hetzelfde uitzien als wat je straks op de receptpagina ziet. */
+      const bew = bewerkModus ? ' contenteditable="true" class="bewerkbaar"' : '';
+      const titelEl = document.getElementById('pv-titel');
+      titelEl.contentEditable = bewerkModus ? 'true' : 'false';
+      titelEl.classList.toggle('bewerkbaar', bewerkModus);
+
+      document.getElementById('pv-ingredienten').innerHTML = r.ingredienten.map((ing, i) => {
         const h = ing.hoeveelheid > 0 ? `${ing.hoeveelheid} ${ing.eenheid}` : ing.eenheid;
-        return `<li><span class="ingredient-naam">${ing.naam}</span><span class="ingredient-hoeveelheid">${h}</span></li>`;
+        return `<li data-i="${i}">`
+          + `<span class="ingredient-naam${bewerkModus ? ' bewerkbaar' : ''}"`
+          + `${bewerkModus ? ' contenteditable="true"' : ''}>${ing.naam}</span>`
+          + `<span class="ingredient-hoeveelheid${bewerkModus ? ' bewerkbaar' : ''}"`
+          + `${bewerkModus ? ' contenteditable="true"' : ''}>${h}</span>`
+          + (bewerkModus ? `<button type="button" class="pv-weg" data-weg-ing="${i}"
+               aria-label="Ingrediënt weghalen">&times;</button>` : '')
+          + `</li>`;
       }).join('');
 
-      document.getElementById('pv-stappen').innerHTML = r.stappen.map(s =>
-        `<div class="preview-stap"><span class="preview-stap-nr">${s.nummer}</span><span>${s.tekst}</span></div>`
+      document.getElementById('pv-stappen').innerHTML = r.stappen.map((st, i) =>
+        `<div class="preview-stap" data-i="${i}"><span class="preview-stap-nr">${st.nummer}</span>`
+        + `<span${bew}>${st.tekst}</span>`
+        + (bewerkModus ? `<button type="button" class="pv-weg" data-weg-stap="${i}"
+             aria-label="Stap weghalen">&times;</button>` : '')
+        + `</div>`
       ).join('');
+
+      if (bewerkModus) {
+        document.querySelectorAll('[data-weg-ing]').forEach(b =>
+          b.addEventListener('click', () => {
+            leesPreviewTerug();
+            huidigRecept.ingredienten.splice(+b.dataset.wegIng, 1);
+            toonPreview(huidigRecept);
+          }));
+        document.querySelectorAll('[data-weg-stap]').forEach(b =>
+          b.addEventListener('click', () => {
+            leesPreviewTerug();
+            huidigRecept.stappen.splice(+b.dataset.wegStap, 1);
+            huidigRecept.stappen.forEach((x, n) => { x.nummer = n + 1; });
+            toonPreview(huidigRecept);
+          }));
+      }
 
       // Bron bewerkbaar
       document.getElementById('pv-bron').value = r.bron_naam || siteNaam(r.bron) || '';
@@ -829,9 +910,10 @@ BELANGRIJKE REGELS:
     }
 
     document.getElementById('pv-min').addEventListener('click', () => {
-      if (previewPorties > 1) { previewPorties--; updatePreviewPorties(); }
+      if (previewPorties > 1) { leesPreviewTerug(); previewPorties--; updatePreviewPorties(); }
     });
     document.getElementById('pv-plus').addEventListener('click', () => {
+      leesPreviewTerug();
       previewPorties++;
       updatePreviewPorties();
     });
@@ -860,8 +942,12 @@ BELANGRIJKE REGELS:
 
     async function opslaanRecept() {
       if (!huidigRecept) return;
+      leesPreviewTerug();
       huidigRecept.bron_naam = document.getElementById('pv-bron').value.trim();
       schaalNaarPreview(huidigRecept);
+      // Pak alvast en het ovenadvies volgen de stappen, dus opnieuw afleiden
+      // nadat je die hebt aangepast.
+      vulAfgeleideVelden(huidigRecept);
 
       if (!heeftToken()) {
         toonStatus('Eenmalig een GitHub-token nodig om op te slaan.', 'laden');
@@ -908,9 +994,33 @@ BELANGRIJKE REGELS:
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
 
+    /* Een bestaand recept bewerken: ?bewerk=<id>. De receptenlijst is openbaar,
+       dus inladen kan zonder token; voor het opslaan heb je hem wél nodig. */
+    async function laadTerBewerking(id) {
+      bewerkModus = true;
+      toonStatus('Recept ophalen…', 'laden');
+      try {
+        const res = await fetch('./data/recepten.json?t=' + Date.now(), { cache: 'no-store' });
+        const r = (await res.json()).recepten.find(x => x.id === id);
+        if (!r) throw new Error('Dat recept staat niet in de lijst.');
+        huidigRecept = r;
+        basisPorties = r.porties || 4;
+        previewPorties = basisPorties;
+        toonPreview(r);
+        document.getElementById('preview').hidden = false;
+        document.getElementById('opslaan-btn').textContent = 'Wijzigingen opslaan';
+        document.querySelector('.import-titel').textContent = 'Recept bewerken';
+        toonStatus('Tik op een regel om hem aan te passen.', 'ok');
+      } catch (e) {
+        toonStatus(e.message, 'fout');
+      }
+    }
+
     // Auto-fill en auto-start via URL parameters
     // Gebruik: import.html?url=https://...&auto=true
     const params = new URLSearchParams(window.location.search);
+    const bewerkId = params.get('bewerk');
+    if (bewerkId) laadTerBewerking(bewerkId);
     const autoUrl = params.get('url');
     if (autoUrl) {
       document.getElementById('invoer-url').value = autoUrl;

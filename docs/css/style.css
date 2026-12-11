@@ -416,6 +416,12 @@ select{ background:var(--vlak); border-radius:var(--r-ctl); padding:var(--s-2) v
 /* Meerdere timers stapelen boven de tabbalk, de nieuwste onderaan. De stapel
    vangt zelf geen tikken op, de balken erin wel — anders ligt er een onzichtbare
    laag over de pagina. */
+/* Tijdens het koken moeten de timers zichtbaar blijven: het kookscherm ligt op
+   950 en de stapel stond op 900, dus je zette een timer en zag hem daarna niet
+   meer. Boven het kookscherm, en hoger zodat hij niet op de navigatieknoppen
+   valt. */
+.kookt .timer-stapel{ z-index:960; bottom:calc(8.5rem + env(safe-area-inset-bottom)) }
+
 .timer-stapel{ position:fixed; left:50%; bottom:calc(4.6rem + env(safe-area-inset-bottom));
   transform:translateX(-50%); width:min(26rem,calc(100vw - 2rem));
   display:flex; flex-direction:column; gap:var(--s-2); z-index:900;
@@ -522,7 +528,12 @@ select{ background:var(--vlak); border-radius:var(--r-ctl); padding:var(--s-2) v
 .km-sluiten{ border:none; background:none; color:var(--inkt-2); font-family:inherit;
   font-size:var(--t-foot); cursor:pointer; flex-shrink:0 }
 .km-voortgang{ display:flex; gap:var(--s-1); margin:var(--s-4) 0 var(--s-2) }
-.km-dot{ flex:1; height:3px; border-radius:2px; background:var(--vlak) }
+.km-dot{ flex:1; height:3px; border-radius:2px; background:var(--vlak);
+  border:none; padding:0; cursor:pointer; position:relative }
+/* Een streepje van drie pixels is niet te raken; dit maakt het raakvlak 44 px
+   hoog zonder dat je er iets van ziet. */
+.km-dot::before{ content:""; position:absolute; left:0; right:0; top:50%;
+  height:44px; transform:translateY(-50%) }
 .km-dot.gedaan{ background:var(--inkt-3) }
 .km-dot.actief{ background:var(--inkt) }
 .km-teller{ font-size:var(--t-foot); color:var(--inkt-3); text-align:center;

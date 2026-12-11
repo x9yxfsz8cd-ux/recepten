@@ -95,12 +95,35 @@ async function schrijfRecepten(json, sha, bericht) {
 }
 
 /* Verwijdert één recept. Geeft terug hoeveel er over zijn. */
+/* Alles wat dit toestel over één recept onthoudt. Blijft dit staan na het
+   verwijderen, dan is het voor altijd onbereikbaar: de sleutels bevatten het
+   recept-id en dat komt nooit meer terug. */
+function vergeetRecept(id) {
+  try {
+    ['ing_', 'stappen_', 'porties_', 'mae_', 'kookstap_'].forEach(v => localStorage.removeItem(v + id));
+    for (const naam of ['gekocht', 'gekookt']) {
+      const o = JSON.parse(localStorage.getItem(naam) || '{}');
+      if (o && typeof o === 'object' && id in o) {
+        delete o[id];
+        localStorage.setItem(naam, JSON.stringify(o));
+      }
+    }
+    for (const naam of ['favorieten', 'winkel_gekozen']) {
+      const l = JSON.parse(localStorage.getItem(naam) || '[]');
+      if (Array.isArray(l) && l.includes(id)) {
+        localStorage.setItem(naam, JSON.stringify(l.filter(x => x !== id)));
+      }
+    }
+  } catch {}
+}
+
 async function verwijderRecept(id, titel) {
   const { sha, data } = await haalRecepten();
   const voor = data.recepten.length;
   data.recepten = data.recepten.filter(r => r.id !== id);
   if (data.recepten.length === voor) throw new Error('Dat recept staat al niet meer in de lijst.');
   await schrijfRecepten(data, sha, `Recept verwijderd: ${titel}`);
+  vergeetRecept(id);
   return data.recepten.length;
 }
 
@@ -177,11 +200,19 @@ async function bewaarFoto(recept, bestand) {
   const pad = `docs/img/recept/${recept.slug || recept.id}.jpg`;
 
   // Bestaat er al een foto, dan hebben we zijn sha nodig om te overschrijven
+  // Bestaat er al een foto, dan hebben we zijn sha nodig om te overschrijven.
+  // Alleen een 404 betekent "er is er nog geen". Vingen we alles, dan ging een
+  // hapering in het bereik door als "nieuw bestand", en kwam er daarna een
+  // onbegrijpelijke 422 van GitHub terug in plaats van de echte oorzaak.
   let sha;
   try {
     const res = await githubVerzoek(`contents/${encodeURIComponent(pad)}?ref=${await tak()}`);
     sha = (await res.json()).sha;
-  } catch { /* nog geen foto, dan maken we hem aan */ }
+  } catch (e) {
+    if (!/niet gevonden/i.test(e.message)) {
+      throw new Error(`Kon niet nakijken of er al een foto staat: ${e.message}`);
+    }
+  }
 
   await githubVerzoek(`contents/${encodeURIComponent(pad)}`, {
     method: 'PUT',
