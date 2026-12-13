@@ -4,7 +4,7 @@ globalThis.localStorage = { getItem: k => opslag.has(k)?opslag.get(k):null,
   setItem:(k,v)=>opslag.set(k,String(v)), removeItem:k=>opslag.delete(k) };
 Object.defineProperty(globalThis,"navigator",{value:{},configurable:true});
 const G = new Function(fs.readFileSync('docs/js/gedeeld.js','utf8')
-  + '; return { portiesVoor, formatHoeveelheid, STANDAARD_PORTIES, isVoorraad };')();
+  + '; return { portiesVoor, formatHoeveelheid, STANDAARD_PORTIES, isVoorraad, laadDezeWeek, wisselDezeWeek, staatInDezeWeek, leegDezeWeek, DEZE_WEEK };')();
 const rs = JSON.parse(fs.readFileSync('docs/data/recepten.json','utf8')).recepten;
 
 let ok=0, fout=0;
@@ -71,5 +71,26 @@ const I = new Function(fs.readFileSync('docs/js/ingredient-icoon.js','utf8')
  ['zachte boter', 'boter'], ["za'atar", 'kruiden'], ['zout', 'zout'],
  ['zwarte peper', 'peper'],
 ].forEach(([naam, verwacht]) => test(`icoon voor "${naam}"`, I(naam), verwacht));
+
+
+console.log('\n── deze week: gedeeld met de winkelpagina ─────────────────');
+/* Eén lijst voor allebei de schermen: eerst kies je wat je maakt, daarna volgt
+   de boodschappenlijst daaruit. Zelfde opslagsleutel als de winkelpagina al
+   gebruikte, zodat bestaande keuzes meekomen. */
+opslag.clear();
+test('leeg om te beginnen', G.laadDezeWeek(), []);
+test('toevoegen geeft true', G.wisselDezeWeek('r001'), true);
+test('staat erin', G.staatInDezeWeek('r001'), true);
+G.wisselDezeWeek('r002');
+test('twee recepten', G.laadDezeWeek(), ['r001', 'r002']);
+test('nogmaals tikken haalt weg', G.wisselDezeWeek('r001'), false);
+test('alleen de tweede over', G.laadDezeWeek(), ['r002']);
+test('zelfde sleutel als de winkel', G.DEZE_WEEK, 'winkel_gekozen');
+G.leegDezeWeek();
+test('leegmaken werkt', G.laadDezeWeek(), []);
+opslag.set('winkel_gekozen', 'kapotte json {{');
+test('kapotte opslag geeft lege lijst', G.laadDezeWeek(), []);
+opslag.set('winkel_gekozen', '{"geen":"array"}');
+test('verkeerd type geeft lege lijst', G.laadDezeWeek(), []);
 
 console.log(`\n${ok} goed, ${fout} fout`);

@@ -2,7 +2,7 @@
    De productfoto's moeten offline beschikbaar zijn: juist in de kelder van een
    supermarkt heb je geen bereik, en daar is het winkelscherm voor bedoeld. */
 
-const CACHE = 'recepten-v152621';
+const CACHE = 'recepten-v152744';
 
 const STATISCH = [
   './',
@@ -10,10 +10,10 @@ const STATISCH = [
   './recept.html',
   './winkel.html',
   './import.html',
-  './css/style.css?v=152621',
-  './js/gedeeld.js?v=152621',
-  './js/ingredient-icoon.js?v=152621',
-  './js/opslag.js?v=152621',
+  './css/style.css?v=152744',
+  './js/gedeeld.js?v=152744',
+  './js/ingredient-icoon.js?v=152744',
+  './js/opslag.js?v=152744',
   './manifest.json',
 ];
 

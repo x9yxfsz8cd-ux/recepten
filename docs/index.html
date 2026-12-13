@@ -10,7 +10,7 @@
   <meta property="og:description" content="Persoonlijke receptenverzameling van Shar &amp; Robin">
   <meta property="og:type" content="website">
   <title>Onze Recepten</title>
-  <link rel="stylesheet" href="./css/style.css?v=152621">
+  <link rel="stylesheet" href="./css/style.css?v=152744">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./img/icon.svg" type="image/svg+xml">
   <link rel="icon" href="./favicon.ico" sizes="48x48">
@@ -44,6 +44,15 @@
         <input type="search" id="zoekbalk" placeholder="Zoek op recept of ingrediënt" autocomplete="off">
       </label>
     </div>
+    <section class="week" id="week" hidden>
+      <div class="week-kop">
+        <h2>Deze week</h2>
+        <button type="button" class="week-leeg" id="week-leeg">Leegmaken</button>
+      </div>
+      <div class="week-rij" id="week-rij"></div>
+      <a class="week-naar-winkel" id="week-naar-winkel" href="./winkel.html">
+        Boodschappen voor deze week</a>
+    </section>
     <div class="tag-filters" id="tag-filters"></div>
     <div class="recepten-grid" id="recepten-grid"></div>
   </main>
@@ -57,7 +66,7 @@
       <svg class="ic" viewBox="0 0 24 24"><use href="#i-hart"/></svg><em>Favorieten</em></a>
   </nav>
 
-  <script src="./js/gedeeld.js?v=152621"></script>
+  <script src="./js/gedeeld.js?v=152744"></script>
   <script>
     const ALLE_TAGS = ['vegetarisch','vegan','vis','vlees','snel','comfort food',
                        'Aziatisch','Italiaans','ontbijt','lunch','diner','snack'];
@@ -84,6 +93,7 @@
         document.querySelectorAll('.tab')[2].setAttribute('aria-current', 'page');
       }
       renderTags();
+      renderWeek();
       renderRecepten();
     }
 
@@ -137,6 +147,34 @@
       return raak(r.titel) || r.ingredienten.some(i => raak(i.naam));
     }
 
+    /* Wat je deze week gaat maken, bovenaan. Gekookt schuift naar achteren met
+       een vinkje, zodat je in één blik ziet wat nog komt en wat je al deed. */
+    function renderWeek() {
+      const ids = laadDezeWeek().filter(id => alleRecepten.some(r => r.id === id));
+      const sectie = document.getElementById('week');
+      sectie.hidden = ids.length === 0;
+      if (!ids.length) return;
+
+      const kies = ids.map(id => alleRecepten.find(r => r.id === id));
+      const klaar = (r) => laatstGemaakt(r.id) === vandaag();
+      kies.sort((a, b) => (klaar(a) ? 1 : 0) - (klaar(b) ? 1 : 0));
+
+      document.getElementById('week-rij').innerHTML = kies.map(r => {
+        const foto = r.afbeelding && !r.afbeelding.startsWith('http')
+          ? r.afbeelding.replace('img/recept/', 'img/kaart/') : r.afbeelding;
+        const af = klaar(r);
+        return `<a class="week-kaart${af ? ' week-kaart--af' : ''}" href="./recept.html?id=${r.id}">
+          ${foto ? `<img src="${foto}" alt="" loading="lazy">`
+                 : `<span class="week-leeg-foto">${r.titel.trim()[0] || '?'}</span>`}
+          ${af ? '<span class="week-vink">✓</span>' : ''}
+          <span>${r.titel}</span></a>`;
+      }).join('');
+
+      const open = kies.filter(r => !klaar(r)).length;
+      document.querySelector('#week .week-kop h2').textContent =
+        open ? `Deze week — nog ${open} te koken` : 'Deze week — alles gemaakt';
+    }
+
     function renderRecepten() {
       const grid = document.getElementById('recepten-grid');
       let lijst = [...alleRecepten];
@@ -180,6 +218,7 @@
                   onerror="this.onerror=null;this.src='${r.afbeelding}'">`
           : `<div class="recept-card__img-placeholder"><span>${r.titel.trim()[0] || '?'}</span></div>`;
         const aan = fav.includes(r.id);
+        const inWeek = staatInDezeWeek(r.id);
         // Normaal is de totale tijd het getal waar je op plant. Maar bij een
         // traybake kies je juist op hoe lang je zélf bezig bent — de rest
         // staat in de oven. Dan noemen we allebei.
@@ -191,6 +230,10 @@
         return `
           <a class="recept-card" href="./recept.html?id=${r.id}">
             ${img}
+            <button class="week-btn" data-week="${r.id}" aria-pressed="${inWeek}"
+                    aria-label="${inWeek ? 'Haal van deze week' : 'Zet op deze week'}"
+                    title="${inWeek ? 'Haal van deze week' : 'Zet op deze week'}">
+              <svg viewBox="0 0 24 24"><use href="#i-mand"/></svg></button>
             <button class="hart-btn" data-recept="${r.id}" aria-pressed="${aan}"
                     aria-label="${aan ? 'Uit favorieten' : 'Aan favorieten'}">
               <svg viewBox="0 0 24 24"><use href="#i-hart"/></svg></button>
@@ -198,6 +241,13 @@
             <span class="recept-card__meta">${tijd}${gemaakt}</span>
           </a>`;
       }).join('');
+
+      grid.querySelectorAll('.week-btn').forEach(k => k.addEventListener('click', e => {
+        e.preventDefault(); e.stopPropagation();
+        const aan = wisselDezeWeek(k.dataset.week);
+        k.setAttribute('aria-pressed', String(aan));
+        renderWeek();
+      }));
 
       grid.querySelectorAll('.hart-btn').forEach(k => k.addEventListener('click', e => {
         e.preventDefault(); e.stopPropagation();
@@ -209,6 +259,12 @@
 
     document.getElementById('zoekbalk').addEventListener('input', e => {
       zoekterm = e.target.value.trim();
+      renderRecepten();
+    });
+
+    document.getElementById('week-leeg').addEventListener('click', () => {
+      leegDezeWeek();
+      renderWeek();
       renderRecepten();
     });
 

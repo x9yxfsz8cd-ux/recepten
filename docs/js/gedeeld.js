@@ -103,6 +103,35 @@ function metHoofdletter(tekst) {
    '0,2 ui'. Daarom worden telbare dingen afgerond op iets wat je in je hand
    kunt houden: onder de drie op halven, daarboven op hele stuks. Gewicht en
    inhoud blijven gewoon precies. */
+/* Welke recepten je deze week gaat maken.
+
+   Dit stond al op de winkelpagina als "welke recepten staan op de lijst", maar
+   het is eigenlijk je weekkeuze: eerst kies je wat je maakt, daarna volgt de
+   boodschappenlijst daaruit. Zelfde opslag, zodat beide schermen hetzelfde
+   weten. */
+const DEZE_WEEK = 'winkel_gekozen';
+
+function laadDezeWeek() {
+  try {
+    const l = JSON.parse(localStorage.getItem(DEZE_WEEK) || '[]');
+    return Array.isArray(l) ? l : [];
+  } catch { return []; }
+}
+
+function staatInDezeWeek(id) { return laadDezeWeek().includes(id); }
+
+function wisselDezeWeek(id) {
+  const l = laadDezeWeek();
+  const i = l.indexOf(id);
+  if (i === -1) l.push(id); else l.splice(i, 1);
+  try { localStorage.setItem(DEZE_WEEK, JSON.stringify(l)); } catch {}
+  return i === -1;
+}
+
+function leegDezeWeek() {
+  try { localStorage.setItem(DEZE_WEEK, '[]'); } catch {}
+}
+
 /* Wat je standaard in huis hebt. Het is een aanname, dus het groepje is in
    te klappen.
 
