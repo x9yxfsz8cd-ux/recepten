@@ -14,7 +14,7 @@
   <meta property="og:type" content="article">
   <meta property="og:image" content="https://x9yxfsz8cd-ux.github.io/recepten/img/icon-512.png">
   <title>Recept</title>
-  <link rel="stylesheet" href="./css/style.css?v=151646">
+  <link rel="stylesheet" href="./css/style.css?v=152621">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./img/icon.svg" type="image/svg+xml">
   <link rel="icon" href="./favicon.ico" sizes="48x48">
@@ -68,9 +68,9 @@
       <svg class="ic" viewBox="0 0 24 24"><use href="#i-hart"/></svg><em>Favorieten</em></a>
   </nav>
 
-  <script src="./js/gedeeld.js?v=151646"></script>
-  <script src="./js/ingredient-icoon.js?v=151646"></script>
-  <script src="./js/opslag.js?v=151646"></script>
+  <script src="./js/gedeeld.js?v=152621"></script>
+  <script src="./js/ingredient-icoon.js?v=152621"></script>
+  <script src="./js/opslag.js?v=152621"></script>
 
   <script>
     let recept = null;
@@ -957,6 +957,65 @@
       return false;
     }
 
+    /* Hoeveel van dit ingrediënt gaat er in déze stap?
+
+       "Voeg 1/3 van de bouillon toe" stond onder de stap met 1200 ml erbij,
+       want het chipje toonde altijd het totaal uit de lijst. Dat is precies
+       het moment waarop je aan het fornuis niet weet wat je moet pakken.
+       Dertig stappen in de collectie noemen maar een deel.
+
+       De bepaling moet vlak vóór het ingrediënt staan, anders slaat hij op
+       iets anders: in "roer de roomboter erdoor met de helft van de basilicum"
+       hoort die helft bij de basilicum en niet bij de boter. */
+    const DEEL_VAN = [
+      [/\b(de helft van|half)\b/i,            0.5],
+      [/\b(een derde van|1\/3 van)\b/i,        1 / 3],
+      [/\b(twee derde van|2\/3 van)\b/i,       2 / 3],
+      [/\b(een kwart van|1\/4 van)\b/i,        0.25],
+      [/\b(driekwart van|3\/4 van)\b/i,        0.75],
+    ];
+    const REST_VAN = /\b(de rest van|resterende?|overgebleven|overige)\b/i;
+
+    /* Welke bepaling hoort bij welk ingrediënt. Eén keer per stap uitrekenen:
+       een bepaling slaat op het eerstvolgende ingrediënt dat erna genoemd
+       wordt, binnen dezelfde zin. Zo krijgt in "de rest van de rijstazijn.
+       Snijd de bosuien" alleen de rijstazijn hem, en in "1/3 van de bouillon
+       toe en laat de rijst opnemen" alleen de bouillon. */
+    function deelKaart(stapTekst) {
+      const kaart = new Map();
+      const laag = stapTekst.toLowerCase();
+
+      // waar staat elk ingrediënt in deze stap
+      const plekken = [];
+      recept.ingredienten.forEach(ing => {
+        const woorden = ingredientWoorden(ing.naam);
+        if (!woorden.length) return;
+        const re = /[a-zà-ÿ']+/g;
+        let m;
+        while ((m = re.exec(laag)) !== null) {
+          if (woorden.some(i => woordPast(i, m[0]))) { plekken.push({ ing, op: m.index }); break; }
+        }
+      });
+
+      const zoek = (patroon, waarde) => {
+        const re = new RegExp(patroon.source, 'gi');
+        let m;
+        while ((m = re.exec(stapTekst)) !== null) {
+          const na = m.index + m[0].length;
+          // niet over een zinseinde heen
+          const punt = stapTekst.slice(na).search(/[.;]/);
+          const grens = na + (punt === -1 ? stapTekst.length : punt);
+          const eerste = plekken
+            .filter(x => x.op >= na && x.op < grens)
+            .sort((x, y) => x.op - y.op)[0];
+          if (eerste && !kaart.has(eerste.ing)) kaart.set(eerste.ing, waarde);
+        }
+      };
+      DEEL_VAN.forEach(([patroon, factor]) => zoek(patroon, { factor }));
+      zoek(REST_VAN, { rest: true });
+      return kaart;
+    }
+
     function ingredientenVoorStap(stapTekst) {
       const stapWoorden = woordenVan(stapTekst);
       return recept.ingredienten.filter(ing =>
@@ -964,10 +1023,15 @@
     }
 
     // "200 g" voor het gekozen aantal porties, of "naar smaak".
-    function hoeveelheidTekst(ing) {
+    function hoeveelheidTekst(ing, stapTekst) {
       if (ing.eenheid === 'naar smaak' || !ing.hoeveelheid) return 'naar smaak';
       const eenheid = ing.eenheid === 'stuks' ? '' : ing.eenheid;
-      return `${formatHoeveelheid(ing.hoeveelheid, huidigPorties, basisPorties, ing.eenheid)} ${eenheid}`.trim();
+      const deel = stapTekst ? deelKaart(stapTekst).get(ing) : null;
+      // "de rest" is niet uit te rekenen zonder te weten wat er al in ging;
+      // een getal zou daar een verkeerde zekerheid geven.
+      if (deel && deel.rest) return 'de rest';
+      const basis = deel ? ing.hoeveelheid * deel.factor : ing.hoeveelheid;
+      return `${formatHoeveelheid(basis, huidigPorties, basisPorties, ing.eenheid)} ${eenheid}`.trim();
     }
 
     // Onder elke stap: wat erin moet, al omgerekend naar je porties. Zo hoef
@@ -975,7 +1039,7 @@
     function stapNodigHtml(stapTekst) {
       const nodig = ingredientenVoorStap(stapTekst);
       if (!nodig.length) return '';
-      return nodig.map(ing => `<span class="stap-ing"><b>${hoeveelheidTekst(ing)}</b> ${ing.naam}</span>`).join('');
+      return nodig.map(ing => `<span class="stap-ing"><b>${hoeveelheidTekst(ing, stapTekst)}</b> ${ing.naam}</span>`).join('');
     }
 
     function updateStapHoeveelheden() {
