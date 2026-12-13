@@ -14,7 +14,7 @@
   <meta property="og:type" content="article">
   <meta property="og:image" content="https://x9yxfsz8cd-ux.github.io/recepten/img/icon-512.png">
   <title>Recept</title>
-  <link rel="stylesheet" href="./css/style.css?v=003952">
+  <link rel="stylesheet" href="./css/style.css?v=151646">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./img/icon.svg" type="image/svg+xml">
   <link rel="icon" href="./favicon.ico" sizes="48x48">
@@ -68,9 +68,9 @@
       <svg class="ic" viewBox="0 0 24 24"><use href="#i-hart"/></svg><em>Favorieten</em></a>
   </nav>
 
-  <script src="./js/gedeeld.js?v=003952"></script>
-  <script src="./js/ingredient-icoon.js?v=003952"></script>
-  <script src="./js/opslag.js?v=003952"></script>
+  <script src="./js/gedeeld.js?v=151646"></script>
+  <script src="./js/ingredient-icoon.js?v=151646"></script>
+  <script src="./js/opslag.js?v=151646"></script>
 
   <script>
     let recept = null;
@@ -542,20 +542,35 @@
       }
 
       if (!verwijderBevestigd) {
+        /* Zes seconden was te kort. Je tikt, er verschijnt een regel uitleg,
+           je leest die — en ondertussen springt de knop terug zonder dat je
+           iets merkt. Je volgende tik begint dan weer van voren af aan, en dat
+           voelt alsof de knop het niet doet. Nu twaalf seconden, en je ziet
+           ze weglopen zodat duidelijk is dat er iets loopt. */
         verwijderBevestigd = true;
-        knop.textContent = 'Zeker weten? Tik nog een keer';
         knop.classList.add('verwijder-btn--zeker');
         uitleg.hidden = false;
         uitleg.textContent = 'Dit haalt het recept van de site af.';
-        setTimeout(() => {
-          if (!verwijderBevestigd) return;
-          verwijderBevestigd = false;
-          knop.textContent = 'Verwijder dit recept';
-          knop.classList.remove('verwijder-btn--zeker');
-          uitleg.hidden = true;
-        }, 6000);
+        let over = 12;
+        const tekst = () => { knop.textContent = `Zeker weten? Tik nog een keer (${over})`; };
+        tekst();
+        clearInterval(knop._aftellen);
+        knop._aftellen = setInterval(() => {
+          over--;
+          if (!verwijderBevestigd) { clearInterval(knop._aftellen); return; }
+          if (over <= 0) {
+            clearInterval(knop._aftellen);
+            verwijderBevestigd = false;
+            knop.textContent = 'Verwijder dit recept';
+            knop.classList.remove('verwijder-btn--zeker');
+            uitleg.hidden = true;
+            return;
+          }
+          tekst();
+        }, 1000);
         return;
       }
+      clearInterval(knop._aftellen);
 
       knop.disabled = true;
       knop.textContent = 'Bezig met verwijderen...';
@@ -565,6 +580,7 @@
         uitleg.textContent = `Nog ${over} recepten. De site is binnen een minuut bijgewerkt.`;
         setTimeout(() => { window.location.href = './index.html'; }, 1800);
       } catch (e) {
+        clearInterval(knop._aftellen);
         knop.disabled = false;
         verwijderBevestigd = false;
         knop.textContent = 'Verwijder dit recept';

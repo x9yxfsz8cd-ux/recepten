@@ -155,8 +155,12 @@ function vraagToken(plek, klaar) {
        deze repo en <b>Contents: read and write</b>. Hij blijft op dit toestel.</p>`;
   plek.appendChild(blok);
 
+  /* Het veld wordt onderaan een lange pagina aangeplakt, en op een telefoon
+     schuift het toetsenbord daar meteen overheen. Eerst in beeld brengen,
+     dan pas de cursor erin. */
   const invoer = blok.querySelector('#token-invoer');
-  invoer.focus();
+  try { blok.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch {}
+  setTimeout(() => invoer.focus(), 250);
   const opslaan = () => {
     const t = invoer.value.trim();
     if (t.length < 10) { invoer.focus(); return; }
