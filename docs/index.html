@@ -73,7 +73,7 @@
 
     let alleRecepten = [];
     let actiefTag = null;
-    let zoekterm = '';
+    let overzichtZoekterm = '';
     let alleenFavorieten = new URLSearchParams(location.search).get('favoriet') === '1';
     let kookfilter = null;          // 'werk' | 'vaak' | 'nooit' | null
 
@@ -187,7 +187,7 @@
       if (kookfilter === 'vaak')  lijst = lijst.filter(r => aantalGemaakt(r.id) > 0);
       if (kookfilter === 'nooit') lijst = lijst.filter(r => aantalGemaakt(r.id) === 0);
       if (actiefTag) lijst = lijst.filter(r => r.tags.includes(actiefTag));
-      if (zoekterm) lijst = lijst.filter(r => zoekMatch(r, zoekterm.toLowerCase()));
+      if (overzichtZoekterm) lijst = lijst.filter(r => zoekMatch(r, overzichtZoekterm.toLowerCase()));
 
       // Wat je vaak maakt hoort bovenaan; daarna wat het laatst is toegevoegd
       lijst.sort((a, b) => aantalGemaakt(b.id) - aantalGemaakt(a.id)
@@ -258,7 +258,7 @@
     }
 
     document.getElementById('zoekbalk').addEventListener('input', e => {
-      zoekterm = e.target.value.trim();
+      overzichtZoekterm = e.target.value.trim();
       renderRecepten();
     });
 
