@@ -343,7 +343,15 @@ select{ background:var(--vlak); border-radius:var(--r-ctl); padding:var(--s-2) v
 .stap-nodig{ flex:1 0 100%; display:flex; flex-wrap:wrap; gap:var(--s-1) var(--s-2);
   padding-left:calc(1.3rem + var(--s-3)); margin-top:calc(-1 * var(--s-1)) }
 .stap-nodig:empty{ display:none }
-.stap-ing{ font-size:var(--t-cap); color:var(--inkt-3); background:var(--vlak);
+/* Het pak dat je zoekt, naast de hoeveelheid. Klein genoeg om niet te
+   schreeuwen, groot genoeg om te herkennen. */
+.stap-ing .ingredient-foto,
+.stap-ing .ingredient-foto--icoon,
+.stap-ing .ingredient-foto--leeg{ width:1.35rem; height:1.35rem; border-radius:4px;
+  flex-shrink:0 }
+.stap-ing .ingredient-foto--icoon svg{ width:62%; height:62% }
+.stap-ing{ display:inline-flex; align-items:center; gap:var(--s-2);
+  font-size:var(--t-cap); color:var(--inkt-3); background:var(--vlak);
   border-radius:var(--r-pil); padding:2px var(--s-2); line-height:1.4 }
 .stap-ing b{ color:var(--inkt); font-weight:600; font-variant-numeric:tabular-nums }
 .stap--gedaan .stap-nodig{ display:none }
@@ -462,6 +470,18 @@ select{ background:var(--vlak); border-radius:var(--r-ctl); padding:var(--s-2) v
   font-variant-numeric:tabular-nums }
 .voeding-label{ display:block; font-size:var(--t-cap); color:var(--inkt-3);
   margin-top:2px }
+/* Voor je begint: wat je pakt en welke ovenstand. Stond als twee losse blokken
+   boven de stappen; je leest ze één keer en daarna staan ze in de weg. */
+.vooraf{ display:flex; flex-direction:column; gap:var(--s-3);
+  padding:var(--s-3) var(--s-4) var(--s-4); font-size:var(--t-foot);
+  color:var(--inkt-3); line-height:1.5 }
+.vooraf[hidden]{ display:none }
+.vooraf-regel b{ display:block; font-size:var(--t-cap); font-weight:600;
+  letter-spacing:.09em; text-transform:uppercase; color:var(--inkt-3);
+  margin-bottom:2px }
+.voeding-sectie[hidden]{ display:none }
+#meer[hidden]{ display:none }
+
 /* Welke oven, welke stand. Staat bij Bereiding, vlak voor je begint. */
 .keuken-tip{ display:flex; flex-wrap:wrap; align-items:baseline; gap:var(--s-2);
   border-left:2px solid var(--lijn-sterk); padding:0 0 0 var(--s-3);

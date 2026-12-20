@@ -1039,7 +1039,13 @@
     function stapNodigHtml(stapTekst) {
       const nodig = ingredientenVoorStap(stapTekst);
       if (!nodig.length) return '';
-      return nodig.map(ing => `<span class="stap-ing"><b>${hoeveelheidTekst(ing, stapTekst)}</b> ${ing.naam}</span>`).join('');
+      // Met de productfoto erbij. Een plaatje van het pak dat je zoekt leest
+      // sneller dan een naam, en negen van de tien ingrediënten hebben er een.
+      return nodig.map(ing => {
+        const vakje = ingredientVakje(ing.naam, ing.ah ? ahProducten[ing.ah] : null);
+        return `<span class="stap-ing">${vakje}`
+          + `<b>${hoeveelheidTekst(ing, stapTekst)}</b> ${ing.naam.split(',')[0]}</span>`;
+      }).join('');
     }
 
     function updateStapHoeveelheden() {
@@ -1145,8 +1151,11 @@
 
       const heeftVoeding = r.voedingswaarden && (r.voedingswaarden.kcal || r.voedingswaarden.eiwitten || r.voedingswaarden.koolhydraten || r.voedingswaarden.vetten);
       const voeding = heeftVoeding ? `
-        <div class="voeding-sectie">
-          <div class="blok-titel">Schatting per portie</div>
+        <button class="inklap" id="voeding-knop" aria-expanded="false">
+          <span>Voedingswaarden — ${r.voedingswaarden.kcal} kcal per portie</span>
+          <svg class="ic klein" viewBox="0 0 24 24"><use href="#i-chevron"/></svg>
+        </button>
+        <div class="voeding-sectie" id="voeding-sectie" hidden>
           <div class="voeding-grid">
             <div class="voeding-item">
               <span class="voeding-waarde">${r.voedingswaarden.kcal}</span>
@@ -1192,17 +1201,25 @@
           + 'recept hoog vuur zegt. Zodra hij heet is mag je een of twee standen '
           + 'terug — zeven lagen houden de warmte vast en de wand bakt mee.');
       }
-      const keuken = keukenTips.length ? `
-        <div class="keuken-tip">
-          <span class="keuken-tip__kop">Onze keuken</span>
-          <span>${keukenTips.join(' ')}</span>
-        </div>` : '';
-
-      const benodigd = (r.benodigdheden && r.benodigdheden.length) ? `
-        <div class="benodigd">
-          <span class="benodigd__kop">Pak alvast</span>
-          <span>${r.benodigdheden.map(metHoofdletter).join(' · ')}</span>
-        </div>` : '';
+      /* Pak alvast en Onze keuken stonden als twee losse blokken boven de
+         stappen. Allebei nuttig, maar je leest ze één keer voor je begint en
+         daarna staan ze in de weg. Samen in één inklapper, dicht. */
+      const voorafRegels = [];
+      if (r.benodigdheden && r.benodigdheden.length) {
+        voorafRegels.push(`<span class="vooraf-regel"><b>Pak alvast</b> `
+          + `${r.benodigdheden.map(metHoofdletter).join(' · ')}</span>`);
+      }
+      if (keukenTips.length) {
+        voorafRegels.push(`<span class="vooraf-regel"><b>Onze keuken</b> `
+          + `${keukenTips.join(' ')}</span>`);
+      }
+      const vooraf = voorafRegels.length ? `
+        <button class="inklap" id="vooraf-knop" aria-expanded="false">
+          <span>Voor je begint — ${voorafRegels.length === 2 ? 'spullen en oven' :
+            (r.benodigdheden && r.benodigdheden.length ? 'wat je pakt' : 'de oven')}</span>
+          <svg class="ic klein" viewBox="0 0 24 24"><use href="#i-chevron"/></svg>
+        </button>
+        <div class="vooraf" id="vooraf" hidden>${voorafRegels.join('')}</div>` : '';
 
       let bron = '';
       // Foto's onder een CC-licentie moeten de maker noemen
@@ -1274,8 +1291,7 @@
           </div>
 
           <div class="fase-paneel" id="paneel-bereiding" role="tabpanel" hidden>
-            ${benodigd}
-            ${keuken}
+            ${vooraf}
             <div class="stappen-blok">
               <button class="kookmodus-btn" id="kookmodus-btn">Start kookmodus</button>
               ${stappen}
@@ -1284,14 +1300,33 @@
 
           <div class="recept-voet">
             ${bron}
-            <button class="print-btn" id="print-btn">Print recept</button>
-            <a class="verwijder-btn" id="bewerk-knop" style="text-decoration:none"
-               href="./import.html?bewerk=${r.id}">Dit recept bewerken</a>
-            <button class="verwijder-btn" id="verwijder-btn">Verwijder dit recept</button>
-            <p class="verwijder-uitleg" id="verwijder-uitleg" hidden></p>
+            <button class="inklap" id="meer-knop" aria-expanded="false">
+              <span>Meer</span>
+              <svg class="ic klein" viewBox="0 0 24 24"><use href="#i-chevron"/></svg>
+            </button>
+            <div id="meer" hidden>
+              <button class="print-btn" id="print-btn">Print recept</button>
+              <a class="verwijder-btn" id="bewerk-knop" style="text-decoration:none"
+                 href="./import.html?bewerk=${r.id}">Dit recept bewerken</a>
+              <button class="verwijder-btn" id="verwijder-btn">Verwijder dit recept</button>
+              <p class="verwijder-uitleg" id="verwijder-uitleg" hidden></p>
+            </div>
           </div>
 
         </div>`;
+
+      // Inklappers. Open laten als je ze opent is hier niet nodig: je kijkt er
+      // één keer naar en daarna niet meer.
+      [['vooraf-knop', 'vooraf'], ['voeding-knop', 'voeding-sectie'],
+       ['meer-knop', 'meer']].forEach(([knopId, vakId]) => {
+        const knop = document.getElementById(knopId);
+        const vak = document.getElementById(vakId);
+        if (!knop || !vak) return;
+        knop.addEventListener('click', () => {
+          vak.hidden = !vak.hidden;
+          knop.setAttribute('aria-expanded', String(!vak.hidden));
+        });
+      });
 
       // Portie knoppen
       const onthoudPorties = () => {
