@@ -10,7 +10,7 @@
   <meta property="og:description" content="Persoonlijke receptenverzameling van Shar &amp; Robin">
   <meta property="og:type" content="website">
   <title>Onze Recepten</title>
-  <link rel="stylesheet" href="./css/style.css?v=152744">
+  <link rel="stylesheet" href="./css/style.css?v=168594">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./img/icon.svg" type="image/svg+xml">
   <link rel="icon" href="./favicon.ico" sizes="48x48">
@@ -53,6 +53,10 @@
       <a class="week-naar-winkel" id="week-naar-winkel" href="./winkel.html">
         Boodschappen voor deze week</a>
     </section>
+    <section class="ideeen" id="ideeen" hidden>
+      <div class="week-kop"><h2>Wat koken we?</h2></div>
+      <div id="ideeen-rijen"></div>
+    </section>
     <div class="tag-filters" id="tag-filters"></div>
     <div class="recepten-grid" id="recepten-grid"></div>
   </main>
@@ -66,10 +70,11 @@
       <svg class="ic" viewBox="0 0 24 24"><use href="#i-hart"/></svg><em>Favorieten</em></a>
   </nav>
 
-  <script src="./js/gedeeld.js?v=152744"></script>
+  <script src="./js/gedeeld.js?v=168594"></script>
   <script>
     const ALLE_TAGS = ['vegetarisch','vegan','vis','vlees','snel','comfort food',
-                       'Aziatisch','Italiaans','ontbijt','lunch','diner','snack'];
+                       'Aziatisch','Italiaans','ontbijt','lunch','diner','snack','babyvriendelijk'];
+    const TAG_LABEL = { babyvriendelijk: 'Mae eet mee' };
 
     let alleRecepten = [];
     let actiefTag = null;
@@ -94,7 +99,61 @@
       }
       renderTags();
       renderWeek();
+      renderIdeeen();
       renderRecepten();
+    }
+
+    /* "O ja, wat koken we ook alweer?" Twee rijen om uit te kiezen: wat jullie
+       vaak maken of favoriet is, en wat lang niet op tafel stond. Eén tik op
+       het mandje zet het op deze week; de boodschappen volgen vanzelf. */
+    function dagenGeleden(datum) {
+      if (!datum) return Infinity;
+      return Math.round((new Date(vandaag()) - new Date(datum)) / 864e5);
+    }
+    function renderIdeeen() {
+      const sectie = document.getElementById('ideeen');
+      if (alleenFavorieten) { sectie.hidden = true; return; }
+      const fav = laadFavorieten();
+      const week = laadDezeWeek();
+      const vrij = alleRecepten.filter(r => !week.includes(r.id) && r.tags.includes('diner'));
+      const langIds = new Set(vrij
+        .filter(r => aantalGemaakt(r.id) > 0 && dagenGeleden(laatstGemaakt(r.id)) >= 21)
+        .map(r => r.id));
+      const vast = vrij
+        .filter(r => (aantalGemaakt(r.id) > 0 || fav.includes(r.id)) && !langIds.has(r.id))
+        .sort((a, b) => aantalGemaakt(b.id) - aantalGemaakt(a.id)
+                     || (fav.includes(b.id) ? 1 : 0) - (fav.includes(a.id) ? 1 : 0))
+        .slice(0, 10);
+      const lang = vrij
+        .filter(r => langIds.has(r.id))
+        .sort((a, b) => dagenGeleden(laatstGemaakt(b.id)) - dagenGeleden(laatstGemaakt(a.id)))
+        .slice(0, 10);
+      // Nog geen kookgeschiedenis op dit toestel? Dan snelle gerechten als start.
+      const snel = vrij.filter(r => r.tags.includes('snel')).slice(0, 10);
+      const rijen = [
+        ['Jullie vaste prik', vast, r => aantalGemaakt(r.id) ? gemaaktTekst(r.id) : 'favoriet'],
+        ['Lang niet gemaakt', lang, r => `${dagenGeleden(laatstGemaakt(r.id))} dagen geleden`],
+      ].filter(([, l]) => l.length);
+      if (!rijen.length && snel.length) rijen.push(['Snel klaar', snel, r => `${r.bereidingstijd} min`]);
+      sectie.hidden = rijen.length === 0;
+      document.getElementById('ideeen-rijen').innerHTML = rijen.map(([kop, lijst, sub]) => `
+        <h3 class="ideeen-kop">${kop}</h3>
+        <div class="week-rij">${lijst.map(r => {
+          const foto = r.afbeelding && !r.afbeelding.startsWith('http')
+            ? r.afbeelding.replace('img/recept/', 'img/kaart/') : r.afbeelding;
+          return `<div class="week-kaart idee-kaart">
+            <a href="./recept.html?id=${r.id}">
+              ${foto ? `<img src="${foto}" alt="" loading="lazy">`
+                     : `<span class="week-leeg-foto">${r.titel.trim()[0] || '?'}</span>`}</a>
+            <button class="week-btn" data-idee="${r.id}" aria-pressed="false"
+                    aria-label="Zet ${r.titel} op deze week">
+              <svg viewBox="0 0 24 24"><use href="#i-mand"/></svg></button>
+            <span>${r.titel}</span><small>${sub(r)}</small></div>`;
+        }).join('')}</div>`).join('');
+      sectie.querySelectorAll('[data-idee]').forEach(k => k.addEventListener('click', () => {
+        wisselDezeWeek(k.dataset.idee);
+        renderWeek(); renderIdeeen(); renderRecepten();
+      }));
     }
 
     function renderTags() {
@@ -107,7 +166,7 @@
 
       const tags = ALLE_TAGS
         .filter(t => alleRecepten.some(r => r.tags.includes(t)))
-        .map(t => `<button class="tag-btn${actiefTag === t ? ' active' : ''}" data-tag="${t}">${metHoofdletter(t)}</button>`);
+        .map(t => `<button class="tag-btn${actiefTag === t ? ' active' : ''}" data-tag="${t}">${TAG_LABEL[t] || metHoofdletter(t)}</button>`);
 
       c.innerHTML = chips.join('') + tags.join('');
       c.querySelectorAll('.tag-btn').forEach(b => b.addEventListener('click', () => {
@@ -246,7 +305,7 @@
         e.preventDefault(); e.stopPropagation();
         const aan = wisselDezeWeek(k.dataset.week);
         k.setAttribute('aria-pressed', String(aan));
-        renderWeek();
+        renderWeek(); renderIdeeen();
       }));
 
       grid.querySelectorAll('.hart-btn').forEach(k => k.addEventListener('click', e => {
@@ -265,6 +324,7 @@
     document.getElementById('week-leeg').addEventListener('click', () => {
       leegDezeWeek();
       renderWeek();
+      renderIdeeen();
       renderRecepten();
     });
 
