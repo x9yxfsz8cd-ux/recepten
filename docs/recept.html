@@ -14,7 +14,7 @@
   <meta property="og:type" content="article">
   <meta property="og:image" content="https://x9yxfsz8cd-ux.github.io/recepten/img/icon-512.png">
   <title>Recept</title>
-  <link rel="stylesheet" href="./css/style.css?v=194266">
+  <link rel="stylesheet" href="./css/style.css?v=210564">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./img/icon.svg" type="image/svg+xml">
   <link rel="icon" href="./favicon.ico" sizes="48x48">
@@ -68,9 +68,9 @@
       <svg class="ic" viewBox="0 0 24 24"><use href="#i-hart"/></svg><em>Favorieten</em></a>
   </nav>
 
-  <script src="./js/gedeeld.js?v=194266"></script>
-  <script src="./js/ingredient-icoon.js?v=194266"></script>
-  <script src="./js/opslag.js?v=194266"></script>
+  <script src="./js/gedeeld.js?v=210564"></script>
+  <script src="./js/ingredient-icoon.js?v=210564"></script>
+  <script src="./js/opslag.js?v=210564"></script>
 
   <script>
     let recept = null;
@@ -919,7 +919,11 @@
       return (!seconden || seconden > 4 * 3600) ? 0 : seconden;
     }
 
-    /* Welke stand op de Bora X Pure. De plaat heeft stand 1 tot 9 en een
+    /* Welke stand op de Bora X Pure, met onze Meyer-pannen. Die worden snel
+       heet en houden hun warmte vast, dus bakken en roerbakken staan een
+       stapje lager dan een kookboek zou zeggen. Water koken blijft hoog.
+
+       Welke stand op de Bora X Pure. De plaat heeft stand 1 tot 9 en een
        Power-stand, en daarnaast drie warmhoudstanden: 1 smelten (~42 °C),
        2 warmhouden (~74 °C) en 3 sudderen (~94 °C).
 
@@ -935,9 +939,9 @@
        middelhoog het antwoord en niet ons vermoeden bij fruiten. */
     const BORA_STANDEN = [
       [/\b(laag|zacht)[\s-]*(tot|-)?[\s-]*middelhoo?g\w* vuur\b/i, '5'],
-      [/\bhalfhoog tot hoog vuur\b|\bmiddelhoog tot hoog vuur\b/i,   '7-8'],
-      [/\b(hoogste|hoog) vuur\b/i,                                   '8-9'],
-      [/\bmiddelhoog vuur\b|\bmiddelhoge (stand|vuur)\b/i,          '6-7'],
+      [/\bhalfhoog tot hoog vuur\b|\bmiddelhoog tot hoog vuur\b/i,   '6-7'],
+      [/\b(hoogste|hoog) vuur\b/i,                                   '7-8'],
+      [/\bmiddelhoog vuur\b|\bmiddelhoge (stand|vuur)\b/i,          '5-6'],
       [/\bmiddel ?vuur\b|\bhalfhoog\b/i,                         '5'],
       [/\b(laag|zacht) vuur\b|\blage stand\b/i,                     '3-4'],
       [/\bsudder\w*|\bpruttel\w*/i,                                 'warmhoud 3'],
