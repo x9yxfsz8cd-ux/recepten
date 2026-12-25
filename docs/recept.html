@@ -14,7 +14,7 @@
   <meta property="og:type" content="article">
   <meta property="og:image" content="https://x9yxfsz8cd-ux.github.io/recepten/img/icon-512.png">
   <title>Recept</title>
-  <link rel="stylesheet" href="./css/style.css?v=185272">
+  <link rel="stylesheet" href="./css/style.css?v=194266">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./img/icon.svg" type="image/svg+xml">
   <link rel="icon" href="./favicon.ico" sizes="48x48">
@@ -68,9 +68,9 @@
       <svg class="ic" viewBox="0 0 24 24"><use href="#i-hart"/></svg><em>Favorieten</em></a>
   </nav>
 
-  <script src="./js/gedeeld.js?v=185272"></script>
-  <script src="./js/ingredient-icoon.js?v=185272"></script>
-  <script src="./js/opslag.js?v=185272"></script>
+  <script src="./js/gedeeld.js?v=194266"></script>
+  <script src="./js/ingredient-icoon.js?v=194266"></script>
+  <script src="./js/opslag.js?v=194266"></script>
 
   <script>
     let recept = null;
@@ -284,8 +284,10 @@
       // Welke stand op de plaat. Met natte handen wil je dat niet uit de
       // zinnen hoeven vissen.
       const standEl = document.getElementById('km-stand');
-      const stand = boraStand(stap.tekst);
-      if (stand === 'P') {
+      const stand = standVanStap(stap);
+      if (stand === 'uit') {
+        standEl.textContent = 'Bora uit of pan eraf';
+      } else if (stand === 'P') {
         standEl.textContent = 'Bora op Power, daarna terugzetten';
       } else if (stand === 'warmhoud 3') {
         standEl.textContent = 'Bora warmhoudstand 3';
@@ -936,11 +938,17 @@
       [/\bhalfhoog tot hoog vuur\b|\bmiddelhoog tot hoog vuur\b/i,   '7-8'],
       [/\b(hoogste|hoog) vuur\b/i,                                   '8-9'],
       [/\bmiddelhoog vuur\b|\bmiddelhoge (stand|vuur)\b/i,          '6-7'],
+      [/\bmiddel ?vuur\b|\bhalfhoog\b/i,                         '5'],
       [/\b(laag|zacht) vuur\b|\blage stand\b/i,                     '3-4'],
       [/\bsudder\w*|\bpruttel\w*/i,                                 'warmhoud 3'],
       [/\baan de kook\b|\bbreng\b[^.]{0,30}\bkook\b/i,            'P'],
       [/\bfruit\w*/i,                                                '4-5'],
     ];
+
+    /* Een stap kan zelf een stand meekrijgen (veld 'bora' in recepten.json).
+       Die zetten we waar het recept geen vuurhoogte noemt maar het voor ons
+       fornuis wel duidelijk is. Die gaat voor op wat we uit de tekst halen. */
+    function standVanStap(stap) { return stap.bora || boraStand(stap.tekst); }
 
     function boraStand(tekst) {
       for (const [patroon, stand] of BORA_STANDEN) {
@@ -949,10 +957,12 @@
       return null;
     }
 
-    function stapMetStand(tekst) {
-      const stand = boraStand(tekst);
+    function stapMetStand(stap) {
+      const stand = standVanStap(stap);
       if (!stand) return '';
-      const uitleg = stand === 'P'
+      const uitleg = stand === 'uit'
+        ? 'Zet de Bora uit of haal de pan van de plaat'
+        : stand === 'P'
         ? 'Bora op Power om snel aan de kook te komen, daarna terugzetten'
         : stand === 'warmhoud 3'
           ? 'Bora warmhoudstand 3, ongeveer 94 graden'
@@ -1220,7 +1230,7 @@
       const stappen = r.stappen.map(s => `
         <div class="stap" data-stap="${s.nummer}" role="button" tabindex="0" aria-label="Stap ${s.nummer}">
           <span class="stap-nummer">${s.nummer}</span>
-          <p class="stap-tekst">${s.tekst}${stapMetStand(s.tekst)}${stapMetTimer(s.tekst, s.nummer)}</p>
+          <p class="stap-tekst">${s.tekst}${stapMetStand(s)}${stapMetTimer(s.tekst, s.nummer)}</p>
           <div class="stap-nodig" data-stap="${s.nummer}">${stapNodigHtml(s.tekst)}</div>
         </div>`).join('');
 

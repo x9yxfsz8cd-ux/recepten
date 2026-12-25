@@ -88,7 +88,8 @@
         },
         {
           "nummer": 6,
-          "tekst": "Haal de pan van het vuur. Doe de pasta erbij, samen met het citroen-kaasmengsel en nog een scheut kookwater. Schep en zwenk stevig door tot de kaas gesmolten is en de saus de pasta overal bedekt. Van het vuur af, anders wordt de kaas draderig."
+          "tekst": "Haal de pan van het vuur. Doe de pasta erbij, samen met het citroen-kaasmengsel en nog een scheut kookwater. Schep en zwenk stevig door tot de kaas gesmolten is en de saus de pasta overal bedekt. Van het vuur af, anders wordt de kaas draderig.",
+          "bora": "uit"
         },
         {
           "nummer": 7,
@@ -194,7 +195,8 @@
       "stappen": [
         {
           "nummer": 1,
-          "tekst": "Kook de rijst volgens de aanwijzingen op de verpakking. Roer ⅔ van de rijstazijn door de rijst als deze nog warm is. Laat de rijst in 1 uur afkoelen op een grote platte schaal."
+          "tekst": "Kook de rijst volgens de aanwijzingen op de verpakking. Roer ⅔ van de rijstazijn door de rijst als deze nog warm is. Laat de rijst in 1 uur afkoelen op een grote platte schaal.",
+          "bora": "3-4"
         },
         {
           "nummer": 2,
@@ -327,11 +329,13 @@
         },
         {
           "nummer": 2,
-          "tekst": "Smelt de boter in de pan, voeg knoflook en tijm toe, bak 30 seconden en voeg de champignonplakjes toe. Roerbak 6-8 minuten totdat ze mooi bruin zijn en voeg dan de sojasaus toe, roerbak nog 1-2 minuten. Hak intussen de geroosterde walnoten grof."
+          "tekst": "Smelt de boter in de pan, voeg knoflook en tijm toe, bak 30 seconden en voeg de champignonplakjes toe. Roerbak 6-8 minuten totdat ze mooi bruin zijn en voeg dan de sojasaus toe, roerbak nog 1-2 minuten. Hak intussen de geroosterde walnoten grof.",
+          "bora": "6-7"
         },
         {
           "nummer": 3,
-          "tekst": "Verhit een andere koekenpan met olie en bak de gnocchi 6-7 minuten tot ze goudbruin en knapperig zijn. Was de rucola goed en laat uitlekken."
+          "tekst": "Verhit een andere koekenpan met olie en bak de gnocchi 6-7 minuten tot ze goudbruin en knapperig zijn. Was de rucola goed en laat uitlekken.",
+          "bora": "6-7"
         },
         {
           "nummer": 4,
@@ -343,7 +347,8 @@
         },
         {
           "nummer": 6,
-          "tekst": "Voeg de rucola aan de pan toe en roer door. Schep de gnocchi op, rasp er de rest van de kaas over, bestrooi met walnoten en geef de citroenpartjes erbij."
+          "tekst": "Voeg de rucola aan de pan toe en roer door. Schep de gnocchi op, rasp er de rest van de kaas over, bestrooi met walnoten en geef de citroenpartjes erbij.",
+          "bora": "3-4"
         }
       ],
       "voedingswaarden": {
@@ -546,7 +551,8 @@
         },
         {
           "nummer": 3,
-          "tekst": "Kook de linguine tot al dente, voeg deze bij de olijfolie met ongeveer 60 ml gereserveerd pastawater, pers de citroen uit en meng er de fijngesneden peterselie door. Breng op smaak met zout en peper en serveer meteen."
+          "tekst": "Kook de linguine tot al dente, voeg deze bij de olijfolie met ongeveer 60 ml gereserveerd pastawater, pers de citroen uit en meng er de fijngesneden peterselie door. Breng op smaak met zout en peper en serveer meteen.",
+          "bora": "7-8"
         }
       ],
       "voedingswaarden": {
@@ -1049,7 +1055,8 @@
         },
         {
           "nummer": 2,
-          "tekst": "Snijd de preien in dunne ringetjes. Hak de hazelnoten klein en rooster ze kort in een droge pan."
+          "tekst": "Snijd de preien in dunne ringetjes. Hak de hazelnoten klein en rooster ze kort in een droge pan.",
+          "bora": "5"
         },
         {
           "nummer": 3,
@@ -1294,7 +1301,8 @@
       "stappen": [
         {
           "nummer": 1,
-          "tekst": "Maak de preien schoon en snijd ze in ringen van een halve centimeter. Rooster het komijnzaad kort in een droge pan en plet het licht. Verwijder de pitten uit de ingemaakte citroenen en hak schil en vruchtvlees fijn. Snijd de feta in blokjes van 2 cm."
+          "tekst": "Maak de preien schoon en snijd ze in ringen van een halve centimeter. Rooster het komijnzaad kort in een droge pan en plet het licht. Verwijder de pitten uit de ingemaakte citroenen en hak schil en vruchtvlees fijn. Snijd de feta in blokjes van 2 cm.",
+          "bora": "5"
         },
         {
           "nummer": 2,
@@ -1306,7 +1314,8 @@
         },
         {
           "nummer": 4,
-          "tekst": "Schep de spinazie door het preimengsel, laat hem 1 minuut slinken en draai het vuur halfhoog. Maak met de bolle kant van een opscheplepel 6 kuiltjes en breek in elk kuiltje een ei, bestrooi met zout en verdeel de feta rondom. Zet het deksel op de pan en laat 4-5 minuten smoren tot de eiwitten gaar zijn."
+          "tekst": "Schep de spinazie door het preimengsel, laat hem 1 minuut slinken en draai het vuur halfhoog. Maak met de bolle kant van een opscheplepel 6 kuiltjes en breek in elk kuiltje een ei, bestrooi met zout en verdeel de feta rondom. Zet het deksel op de pan en laat 4-5 minuten smoren tot de eiwitten gaar zijn.",
+          "bora": "5"
         },
         {
           "nummer": 5,
@@ -1553,15 +1562,18 @@
       "stappen": [
         {
           "nummer": 1,
-          "tekst": "Kook het eitje in 6 minuten gaar. Zet de bouillon op het vuur in een steelpannetje, voeg het witte gedeelte van de bosui en gemberplakjes toe, en breng op smaak met sojasaus, vissaus, bouillonpoeder en sesamolie. Laat ongeveer 10 minuten zachtjes koken."
+          "tekst": "Kook het eitje in 6 minuten gaar. Zet de bouillon op het vuur in een steelpannetje, voeg het witte gedeelte van de bosui en gemberplakjes toe, en breng op smaak met sojasaus, vissaus, bouillonpoeder en sesamolie. Laat ongeveer 10 minuten zachtjes koken.",
+          "bora": "4-5"
         },
         {
           "nummer": 2,
-          "tekst": "Snijd de paksoi in grove stukken, blancheer deze 2 minuten in de kokende bouillon en doe deze in je kom. Laat de sui kau 3-4 minuten garen tot ze boven drijven, haal ze eruit en doe ze ook in de kom."
+          "tekst": "Snijd de paksoi in grove stukken, blancheer deze 2 minuten in de kokende bouillon en doe deze in je kom. Laat de sui kau 3-4 minuten garen tot ze boven drijven, haal ze eruit en doe ze ook in de kom.",
+          "bora": "6-7"
         },
         {
           "nummer": 3,
-          "tekst": "Voeg de noedels toe aan de bouillon en kook volgens verpakking (meestal 3-4 minuten). Snijd ondertussen het groene deel van de bosui in ringetjes, giet bouillon en noedels in de kom en maak af met het eitje, bosui en eventueel chili olie."
+          "tekst": "Voeg de noedels toe aan de bouillon en kook volgens verpakking (meestal 3-4 minuten). Snijd ondertussen het groene deel van de bosui in ringetjes, giet bouillon en noedels in de kom en maak af met het eitje, bosui en eventueel chili olie.",
+          "bora": "6-7"
         }
       ],
       "voedingswaarden": {
@@ -1662,7 +1674,8 @@
         },
         {
           "nummer": 2,
-          "tekst": "Kook de pasta volgens de aanwijzingen op de verpakking en giet losjes af, zodat er wat water achterblijft. Doe de afgegoten pasta snel bij het champignonmengsel in de kom."
+          "tekst": "Kook de pasta volgens de aanwijzingen op de verpakking en giet losjes af, zodat er wat water achterblijft. Doe de afgegoten pasta snel bij het champignonmengsel in de kom.",
+          "bora": "7-8"
         },
         {
           "nummer": 3,
@@ -1780,7 +1793,8 @@
         },
         {
           "nummer": 2,
-          "tekst": "Voeg de risottorijst toe en bak al roerend 1 minuut. Voeg de witte balsamicoazijn toe en laat die verdampen."
+          "tekst": "Voeg de risottorijst toe en bak al roerend 1 minuut. Voeg de witte balsamicoazijn toe en laat die verdampen.",
+          "bora": "6-7"
         },
         {
           "nummer": 3,
@@ -1895,7 +1909,8 @@
         },
         {
           "nummer": 3,
-          "tekst": "Snijd de halloumi in smalle plakjes. Verhit olijfolie in een koekenpan en bak de plakken 1 tot 2 minuten per kant tot ze goudbruin en licht knapperig zijn."
+          "tekst": "Snijd de halloumi in smalle plakjes. Verhit olijfolie in een koekenpan en bak de plakken 1 tot 2 minuten per kant tot ze goudbruin en licht knapperig zijn.",
+          "bora": "6-7"
         },
         {
           "nummer": 4,
@@ -2002,7 +2017,8 @@
         },
         {
           "nummer": 2,
-          "tekst": "Kook de gnocchi volgens de aanwijzingen op de verpakking. Laat goed uitlekken en dep ze een beetje droog."
+          "tekst": "Kook de gnocchi volgens de aanwijzingen op de verpakking. Laat goed uitlekken en dep ze een beetje droog.",
+          "bora": "7-8"
         },
         {
           "nummer": 3,
@@ -2677,11 +2693,13 @@
         },
         {
           "nummer": 2,
-          "tekst": "Kook pasta volgens verpakking en voeg deze 4 minuten voor het einde van de kooktijd toe aan de tomatensaus. Meng alles 4 minuten goed door elkaar."
+          "tekst": "Kook pasta volgens verpakking en voeg deze 4 minuten voor het einde van de kooktijd toe aan de tomatensaus. Meng alles 4 minuten goed door elkaar.",
+          "bora": "7-8"
         },
         {
           "nummer": 3,
-          "tekst": "Voeg pasta kookwater, Parmigiano, pancetta en olijfolie toe en blijf mengen tot je de perfecte consistentie bereikt hebt (circa 2 minuten)."
+          "tekst": "Voeg pasta kookwater, Parmigiano, pancetta en olijfolie toe en blijf mengen tot je de perfecte consistentie bereikt hebt (circa 2 minuten).",
+          "bora": "3-4"
         }
       ],
       "voedingswaarden": {
@@ -2909,7 +2927,8 @@
         },
         {
           "nummer": 2,
-          "tekst": "Blancheer citroensneetjes 2 minuten in kokend water, schep eruit met schuimspaan op theedoek en dep goed droog. Kook pasta in zelfde water tot al dente (8-10 min) en bewaar 120 ml pastawater."
+          "tekst": "Blancheer citroensneetjes 2 minuten in kokend water, schep eruit met schuimspaan op theedoek en dep goed droog. Kook pasta in zelfde water tot al dente (8-10 min) en bewaar 120 ml pastawater.",
+          "bora": "7-8"
         },
         {
           "nummer": 3,
@@ -3057,7 +3076,8 @@
         },
         {
           "nummer": 2,
-          "tekst": "Rooster de zonnebloempitten in een droge hapjespan tot ze kleuren en haal ze uit de pan. Verhit de olijfolie in dezelfde pan en roerbak de ui met driekwart van de cherrytomaten en de knoflook. Voeg de tomatenpuree en de risottorijst toe en bak kort mee."
+          "tekst": "Rooster de zonnebloempitten in een droge hapjespan tot ze kleuren en haal ze uit de pan. Verhit de olijfolie in dezelfde pan en roerbak de ui met driekwart van de cherrytomaten en de knoflook. Voeg de tomatenpuree en de risottorijst toe en bak kort mee.",
+          "bora": "6-7"
         },
         {
           "nummer": 3,
@@ -3186,7 +3206,8 @@
         },
         {
           "nummer": 5,
-          "tekst": "Bak ondertussen de salieblaadjes in een klein koekenpannetje in een laagje hete olie tot ze donkergroen en krokant zijn. Schep de bonensotto in diepe borden en maak af met de krokante salie en extra zout en zwarte peper."
+          "tekst": "Bak ondertussen de salieblaadjes in een klein koekenpannetje in een laagje hete olie tot ze donkergroen en krokant zijn. Schep de bonensotto in diepe borden en maak af met de krokante salie en extra zout en zwarte peper.",
+          "bora": "6-7"
         }
       ],
       "voedingswaarden": {
@@ -3279,7 +3300,8 @@
         },
         {
           "nummer": 2,
-          "tekst": "Kook de pasta beetgaar in ruim water met een snuf zout. Giet af en spoel de pasta af onder de koude kraan. Dit stopt het kookproces en koelt de pasta direct goed af."
+          "tekst": "Kook de pasta beetgaar in ruim water met een snuf zout. Giet af en spoel de pasta af onder de koude kraan. Dit stopt het kookproces en koelt de pasta direct goed af.",
+          "bora": "7-8"
         },
         {
           "nummer": 3,
@@ -3391,7 +3413,8 @@
       "stappen": [
         {
           "nummer": 1,
-          "tekst": "Verhit een ruime soeppan met een klein beetje olie. Voeg hier de currypasta en de pindakaas aan toe."
+          "tekst": "Verhit een ruime soeppan met een klein beetje olie. Voeg hier de currypasta en de pindakaas aan toe.",
+          "bora": "5"
         },
         {
           "nummer": 2,
@@ -3403,7 +3426,8 @@
         },
         {
           "nummer": 4,
-          "tekst": "Voeg nu de voorgekookte udon noedels en de gyoza erbij. Doe de deksel op de pan en kook dit ongeveer 5 minuten tot alles gaar is."
+          "tekst": "Voeg nu de voorgekookte udon noedels en de gyoza erbij. Doe de deksel op de pan en kook dit ongeveer 5 minuten tot alles gaar is.",
+          "bora": "4-5"
         },
         {
           "nummer": 5,
@@ -3651,7 +3675,8 @@
         },
         {
           "nummer": 3,
-          "tekst": "Verwijder de knoflook uit de pan. Schep een kopje kookwater weg en giet de spaghetti dan pas af en voeg toe aan de pancetta. Hussel goed door, haal de pan van het vuur en voeg een scheut kookwater toe."
+          "tekst": "Verwijder de knoflook uit de pan. Schep een kopje kookwater weg en giet de spaghetti dan pas af en voeg toe aan de pancetta. Hussel goed door, haal de pan van het vuur en voeg een scheut kookwater toe.",
+          "bora": "uit"
         },
         {
           "nummer": 4,
@@ -4019,11 +4044,13 @@
       "stappen": [
         {
           "nummer": 1,
-          "tekst": "Kook de aardappelen volgens de verpakkingsinstructies voor stamppot."
+          "tekst": "Kook de aardappelen volgens de verpakkingsinstructies voor stamppot.",
+          "bora": "5-6"
         },
         {
           "nummer": 2,
-          "tekst": "Snijd de ui klein en bak die samen met de plantaardige spekjes op. Snijd de bietjes in blokjes van een halve centimeter en bewaar het bietensap."
+          "tekst": "Snijd de ui klein en bak die samen met de plantaardige spekjes op. Snijd de bietjes in blokjes van een halve centimeter en bewaar het bietensap.",
+          "bora": "6-7"
         },
         {
           "nummer": 3,
@@ -4144,7 +4171,8 @@
         },
         {
           "nummer": 6,
-          "tekst": "Kook de pasta al dente in ruim kokend gezouten water en giet af; voeg toe aan de pan met saus."
+          "tekst": "Kook de pasta al dente in ruim kokend gezouten water en giet af; voeg toe aan de pan met saus.",
+          "bora": "7-8"
         },
         {
           "nummer": 7,
@@ -4308,7 +4336,8 @@
         },
         {
           "nummer": 5,
-          "tekst": "Voeg de orzo toe en bak 1 minuut mee. Giet daarna de groene pestosaus erbij en roer goed door."
+          "tekst": "Voeg de orzo toe en bak 1 minuut mee. Giet daarna de groene pestosaus erbij en roer goed door.",
+          "bora": "6-7"
         },
         {
           "nummer": 6,
@@ -4465,7 +4494,8 @@
         },
         {
           "nummer": 4,
-          "tekst": "Kook de lasagnebladen volgens de verpakking al dente. Giet af en schep om met een scheut olijfolie zodat ze niet aan elkaar kleven."
+          "tekst": "Kook de lasagnebladen volgens de verpakking al dente. Giet af en schep om met een scheut olijfolie zodat ze niet aan elkaar kleven.",
+          "bora": "7-8"
         },
         {
           "nummer": 5,
@@ -4698,7 +4728,8 @@
         },
         {
           "nummer": 3,
-          "tekst": "Verhit een flinke scheut olijfolie in een grote koekenpan. Bak de falafelballetjes circa 3 minuten per kant tot ze goudbruin en krokant zijn. Laat uitlekken op keukenpapier."
+          "tekst": "Verhit een flinke scheut olijfolie in een grote koekenpan. Bak de falafelballetjes circa 3 minuten per kant tot ze goudbruin en krokant zijn. Laat uitlekken op keukenpapier.",
+          "bora": "6-7"
         },
         {
           "nummer": 4,
@@ -4971,7 +5002,8 @@
       "stappen": [
         {
           "nummer": 1,
-          "tekst": "Snijd de bleekselderij in kleine blokjes, snipper de ui en hak de knoflook en de ansjovisfilets fijn. Rasp de schil van de citroen en pers hem uit. Rooster de hazelnoten kort in een droge pan en hak ze grof."
+          "tekst": "Snijd de bleekselderij in kleine blokjes, snipper de ui en hak de knoflook en de ansjovisfilets fijn. Rasp de schil van de citroen en pers hem uit. Rooster de hazelnoten kort in een droge pan en hak ze grof.",
+          "bora": "5"
         },
         {
           "nummer": 2,
@@ -5883,7 +5915,8 @@
         },
         {
           "nummer": 5,
-          "tekst": "Kook de pasta 2 minuten korter dan de verpakking zegt. Schep onderwijl een paar kopjes kookwater weg."
+          "tekst": "Kook de pasta 2 minuten korter dan de verpakking zegt. Schep onderwijl een paar kopjes kookwater weg.",
+          "bora": "7-8"
         },
         {
           "nummer": 6,
@@ -5895,7 +5928,8 @@
         },
         {
           "nummer": 8,
-          "tekst": "Haal de pan van het vuur en wacht tot je hem met je hand kunt aanraken. Roer dan pas de kaascrème erdoor en zwenk stevig tot de saus de pasta overal glanzend bedekt."
+          "tekst": "Haal de pan van het vuur en wacht tot je hem met je hand kunt aanraken. Roer dan pas de kaascrème erdoor en zwenk stevig tot de saus de pasta overal glanzend bedekt.",
+          "bora": "uit"
         },
         {
           "nummer": 9,
@@ -6618,7 +6652,8 @@
         },
         {
           "nummer": 3,
-          "tekst": "Voeg de steranijs, knoflook, gember en het witte deel van de bosui toe en bak nog 2 minuten."
+          "tekst": "Voeg de steranijs, knoflook, gember en het witte deel van de bosui toe en bak nog 2 minuten.",
+          "bora": "5-6"
         },
         {
           "nummer": 4,
@@ -6843,7 +6878,8 @@
         },
         {
           "nummer": 2,
-          "tekst": "Voeg de roerbakgroente toe en bak 7 minuten mee. Voeg de laatste minuut de helft van de passata toe. Breng op smaak met peper en eventueel zout."
+          "tekst": "Voeg de roerbakgroente toe en bak 7 minuten mee. Voeg de laatste minuut de helft van de passata toe. Breng op smaak met peper en eventueel zout.",
+          "bora": "7-8"
         },
         {
           "nummer": 3,
@@ -6968,11 +7004,13 @@
         },
         {
           "nummer": 3,
-          "tekst": "Voeg de tomatenpuree toe en bak die al roerend ongeveer 5 minuten mee, tot hij donkerder wordt en een beetje aan de bodem gaat plakken. Haal de pan van het vuur. Tip: zet de helft van het mengsel apart, het is lekker op toast of door een volgende pasta en blijft in de koelkast een week goed."
+          "tekst": "Voeg de tomatenpuree toe en bak die al roerend ongeveer 5 minuten mee, tot hij donkerder wordt en een beetje aan de bodem gaat plakken. Haal de pan van het vuur. Tip: zet de helft van het mengsel apart, het is lekker op toast of door een volgende pasta en blijft in de koelkast een week goed.",
+          "bora": "5"
         },
         {
           "nummer": 4,
-          "tekst": "Kook intussen de pasta in ruim gezouten water tot net al dente. Bewaar een kop (± 250 ml) kookvocht."
+          "tekst": "Kook intussen de pasta in ruim gezouten water tot net al dente. Bewaar een kop (± 250 ml) kookvocht.",
+          "bora": "7-8"
         },
         {
           "nummer": 5,
