@@ -14,7 +14,7 @@
   <meta property="og:type" content="article">
   <meta property="og:image" content="https://x9yxfsz8cd-ux.github.io/recepten/img/icon-512.png">
   <title>Recept</title>
-  <link rel="stylesheet" href="./css/style.css?v=168594">
+  <link rel="stylesheet" href="./css/style.css?v=185272">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./img/icon.svg" type="image/svg+xml">
   <link rel="icon" href="./favicon.ico" sizes="48x48">
@@ -49,9 +49,9 @@
     <div class="km-teller" id="km-teller"></div>
     <div class="km-inhoud">
       <div class="km-ingredienten" id="km-ingredienten"></div>
-      <p class="km-stap-tekst" id="km-stap-tekst"></p>
+      <div class="km-stap-tekst" id="km-stap-tekst"></div>
       <div class="km-stand" id="km-stand" hidden></div>
-      <button class="km-timer-knop" id="km-timer-knop" hidden></button>
+      <div class="km-timers" id="km-timers"></div>
     </div>
     <div class="km-nav">
       <button class="km-nav-btn km-nav-btn--vorige" id="km-vorige">Vorige</button>
@@ -68,9 +68,9 @@
       <svg class="ic" viewBox="0 0 24 24"><use href="#i-hart"/></svg><em>Favorieten</em></a>
   </nav>
 
-  <script src="./js/gedeeld.js?v=168594"></script>
-  <script src="./js/ingredient-icoon.js?v=168594"></script>
-  <script src="./js/opslag.js?v=168594"></script>
+  <script src="./js/gedeeld.js?v=185272"></script>
+  <script src="./js/ingredient-icoon.js?v=185272"></script>
+  <script src="./js/opslag.js?v=185272"></script>
 
   <script>
     let recept = null;
@@ -265,7 +265,11 @@
       const stap = stappen[huidigeStap];
       const totaal = stappen.length;
 
-      document.getElementById('km-stap-tekst').textContent = stap.tekst;
+      // Eén zin per regel: een beginner raakt in een blok van vijf handelingen
+      // de draad kwijt, een ervaren kok leest er net zo snel overheen.
+      document.getElementById('km-stap-tekst').innerHTML =
+        zinnenVan(stap.tekst).map(z => `<p class="km-zin">${metKooktermen(z)}</p>`).join('');
+      koppelKooktermen(document.getElementById('km-stap-tekst'));
       document.getElementById('km-teller').textContent = `Stap ${huidigeStap + 1} van ${totaal}`;
 
       // Wat je bij déze stap nodig hebt, met de hoeveelheid voor het gekozen
@@ -273,7 +277,7 @@
       const nodig = ingredientenVoorStap(stap.tekst);
       const strook = document.getElementById('km-ingredienten');
       strook.innerHTML = nodig.map(ing => {
-        return `<span class="km-ing"><b>${hoeveelheidTekst(ing)}</b> ${metHoofdletter(ing.naam)}</span>`;
+        return `<span class="km-ing"><b>${hoeveelheidTekst(ing, stap.tekst)}</b> ${metHoofdletter(zonderNaarSmaak(ing.naam))}</span>`;
       }).join('');
       strook.hidden = nodig.length === 0;
 
@@ -290,18 +294,16 @@
       }
       standEl.hidden = !stand;
 
-      // Staat er een tijd in de stap, dan één grote knop om die timer te zetten
-      const timerKnop = document.getElementById('km-timer-knop');
-      const seconden = secondenInTekst(stap.tekst);
-      if (seconden) {
-        timerKnop.hidden = false;
-        timerKnop.innerHTML =
-          `<svg class="ic klein" viewBox="0 0 24 24"><use href="#i-klok"/></svg>Timer ${tijdTekst(seconden)}`;
-        timerKnop.onclick = () => startTimer(seconden, `Stap ${huidigeStap + 1}`);
-      } else {
-        timerKnop.hidden = true;
-        timerKnop.onclick = null;
-      }
+      // Elke tijd in de stap een eigen timerknop. Eerst stond alleen de eerste
+      // er: "fruit 1 minuut, bak dan nog 5 minuten" gaf alleen 1:00.
+      const timersEl = document.getElementById('km-timers');
+      const tijden = alleTijden(stap.tekst);
+      timersEl.innerHTML = tijden.map((t, i) =>
+        `<button class="km-timer-knop" data-i="${i}"><svg class="ic klein" viewBox="0 0 24 24"><use href="#i-klok"/></svg>Timer ${tijdTekst(t.seconden)}${tijden.length > 1 && t.wat ? ` · ${t.wat}` : ''}</button>`).join('');
+      timersEl.querySelectorAll('[data-i]').forEach(k => k.onclick = () => {
+        const t = tijden[+k.dataset.i];
+        startTimer(t.seconden, `Stap ${huidigeStap + 1}${t.wat ? ' · ' + t.wat : ''}`);
+      });
 
       // Voortgangsdots
       // Aantikbaar, zodat je even terug kunt naar een stap om iets na te lezen
@@ -844,6 +846,66 @@
 
     // Zoekt een tijdsaanduiding in een stap. Bij een bereik ("6-8 min") nemen
     // we de bovenkant: liever te lang wachten dan aangebrand.
+    /* Alle tijden in een stap, met het werkwoord ervoor als label ("bak",
+       "kook"), zodat twee timers in één stap uit elkaar te houden zijn. */
+    function alleTijden(tekst) {
+      const re = /(\d+)\s*(?:-|–|\s*tot\s*)?\s*(\d+)?\s*(min(?:uut|uten)?|sec(?:onde|onden)?|uur)\b/gi;
+      const uit = []; let m;
+      while ((m = re.exec(tekst)) !== null) {
+        const seconden = secondenInTekst(m[0]);
+        if (!seconden) continue;
+        const ervoor = tekst.slice(0, m.index).split(/[.;!?]/).pop().trim().split(/\s+/);
+        const ww = [...ervoor].reverse().find(w => /^(bak|kook|fruit|rooster|stoof|sudder|laat|verwarm|grill|blancheer|roerbak|rust|stoom|smoor)/i.test(w));
+        uit.push({ seconden, wat: ww ? ww.toLowerCase().replace(/[^a-zà-ÿ]/g, '') : '' });
+      }
+      return uit;
+    }
+
+    function zinnenVan(tekst) {
+      return tekst.match(/[^.!?]+(?:[.!?]+|$)(?:\s+|$)/g)?.map(z => z.trim()).filter(Boolean) || [tekst];
+    }
+
+    function zonderNaarSmaak(naam) { return naam.replace(/\s*naar smaak\s*$/i, ''); }
+
+    /* Woorden die een beginner niet kent. Tik erop en je krijgt de uitleg;
+       een ervaren kok ziet alleen een stippellijntje. */
+    const KOOKTERMEN = {
+      'snipper': 'Heel fijn snijden, in blokjes van een paar millimeter.',
+      'fruit': 'Zacht bakken in boter of olie tot het glazig en zacht is, zonder bruin te worden.',
+      'glazig': 'Doorschijnend: de ui of rijst is aan de buitenkant net niet meer wit.',
+      'al dente': 'Gaar, maar met nog een klein beetje beet in het midden.',
+      'beetgaar': 'Gaar, maar nog stevig: je voelt nog weerstand als je erin bijt.',
+      'blancheer': 'Kort koken in kokend water (1 tot 3 minuten) en meteen afkoelen in koud water.',
+      'blancheren': 'Kort koken in kokend water (1 tot 3 minuten) en meteen afkoelen in koud water.',
+      'roerbak': 'Op hoog vuur kort bakken terwijl je steeds blijft omscheppen.',
+      'sudder': 'Heel zachtjes laten koken: af en toe een belletje, geen borrelen.',
+      'schep om': 'Voorzichtig door elkaar mengen van onder naar boven.',
+      'rul': 'Bakken tot het in kleine losse stukjes uit elkaar valt, zoals gehakt.',
+      'zout als zeewater': 'Ongeveer 10 gram zout per liter water: het water moet duidelijk zout smaken.',
+      'gratineer': 'Kort onder de grill of in een hete oven tot de kaas bruin en krokant is.',
+      'opstijven': 'Laten afkoelen tot het steviger wordt en niet meer vloeibaar is.',
+      'verhit': 'Warm laten worden voordat je iets toevoegt. Een druppel water moet sissen.',
+      'rasp': 'Over een fijne rasp (microplane) halen, alleen de buitenkant.',
+    };
+    function metKooktermen(zin) {
+      const veilig = zin.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      const sleutels = Object.keys(KOOKTERMEN).sort((a, b) => b.length - a.length);
+      const re = new RegExp('\\b(' + sleutels.join('|') + ')(\\w*)', 'gi');
+      const gezien = new Set();
+      return veilig.replace(re, (heel, stam, rest) => {
+        const sleutel = stam.toLowerCase();
+        if (gezien.has(sleutel)) return heel;
+        gezien.add(sleutel);
+        return `<button type="button" class="kookterm" data-term="${sleutel}">${heel}</button>`;
+      });
+    }
+    function koppelKooktermen(el) {
+      el.querySelectorAll('.kookterm').forEach(b => b.addEventListener('click', e => {
+        e.stopPropagation();
+        toonToast(`${metHoofdletter(b.dataset.term)}: ${KOOKTERMEN[b.dataset.term]}`);
+      }));
+    }
+
     function secondenInTekst(tekst) {
       const m = tekst.match(/(\d+)\s*(?:-|–|\s*tot\s*)?\s*(\d+)?\s*(min(?:uut|uten)?|sec(?:onde|onden)?|uur)\b/i);
       if (!m) return 0;
@@ -900,10 +962,9 @@
     }
 
     function stapMetTimer(tekst, nummer) {
-      const seconden = secondenInTekst(tekst);
-      if (!seconden) return '';
-      return `<button class="stap-timer-knop" data-seconden="${seconden}" data-stap="${nummer}"
-        aria-label="Timer van ${tijdTekst(seconden)} starten">${tijdTekst(seconden)}</button>`;
+      return alleTijden(tekst).map(({ seconden }) =>
+        `<button class="stap-timer-knop" data-seconden="${seconden}" data-stap="${nummer}"
+        aria-label="Timer van ${tijdTekst(seconden)} starten">${tijdTekst(seconden)}</button>`).join('');
     }
 
     // Welke ingrediënten noemt deze stap? Een stap zegt "rijst", "olie" of
@@ -1011,6 +1072,20 @@
           if (eerste && !kaart.has(eerste.ing)) kaart.set(eerste.ing, waarde);
         }
       };
+      // Staat er een getal met eenheid vlak voor het ingrediënt ("2 el
+      // roomboter", "de resterende 1 el roomboter"), dan is dat wat erin gaat.
+      const AANTAL = /(\d+(?:[.,]\d+)?|½)\s*(el|tl|g|gram|ml|dl|l)\b/gi;
+      let a;
+      while ((a = AANTAL.exec(stapTekst)) !== null) {
+        const na = a.index + a[0].length;
+        const eerste = plekken.filter(x => x.op >= na && x.op <= na + 12).sort((x, y) => x.op - y.op)[0];
+        if (!eerste || kaart.has(eerste.ing) || !eerste.ing.hoeveelheid) continue;
+        const getal = a[1] === '½' ? 0.5 : parseFloat(a[1].replace(',', '.'));
+        const eenheidStap = a[2].toLowerCase().replace('gram', 'g');
+        if (eenheidStap !== (eerste.ing.eenheid || '').toLowerCase()) continue;
+        if (getal >= eerste.ing.hoeveelheid) continue;
+        kaart.set(eerste.ing, { factor: getal / eerste.ing.hoeveelheid });
+      }
       DEEL_VAN.forEach(([patroon, factor]) => zoek(patroon, { factor }));
       zoek(REST_VAN, { rest: true });
       return kaart;
@@ -1044,7 +1119,7 @@
       return nodig.map(ing => {
         const vakje = ingredientVakje(ing.naam, ing.ah ? ahProducten[ing.ah] : null);
         return `<span class="stap-ing">${vakje}`
-          + `<b>${hoeveelheidTekst(ing, stapTekst)}</b> ${ing.naam.split(',')[0]}</span>`;
+          + `<b>${hoeveelheidTekst(ing, stapTekst)}</b> ${zonderNaarSmaak(ing.naam.split(',')[0])}</span>`;
       }).join('');
     }
 

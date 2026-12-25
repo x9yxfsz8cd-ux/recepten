@@ -560,7 +560,7 @@ select{ background:var(--vlak); border-radius:var(--r-ctl); padding:var(--s-2) v
   letter-spacing:.1em; text-transform:uppercase; font-weight:600;
   margin-bottom:var(--s-2) }
 .km-inhoud{ flex:1; display:flex; flex-direction:column; align-items:center;
-  justify-content:center; gap:var(--s-5); padding:var(--s-4) 0; overflow-y:auto;
+  justify-content:safe center; gap:var(--s-5); padding:var(--s-4) 0; overflow-y:auto;
   cursor:pointer; -webkit-tap-highlight-color:transparent }
 /* Dit scherm lees je van een meter afstand, met natte handen, terwijl er iets
    in de pan ligt. Alles mag hier groter dan elders in de app. De maten staan
@@ -691,3 +691,10 @@ select{ background:var(--vlak); border-radius:var(--r-ctl); padding:var(--s-2) v
   margin:var(--s-3) var(--s-4) var(--s-2) }
 .idee-kaart a{ display:block }
 .idee-kaart small{ display:block; font-size:var(--t-cap); color:var(--inkt-3) }
+
+/* Kookmodus: een zin per regel, meerdere timers, uitleg bij kooktermen. */
+.km-stap-tekst .km-zin{ margin:0 0 .35em }
+.km-stap-tekst .km-zin:last-child{ margin-bottom:0 }
+.km-timers{ display:flex; flex-wrap:wrap; gap:var(--s-2); justify-content:center }
+.kookterm{ font:inherit; color:inherit; background:none; border:none; padding:0;
+  text-decoration:underline dotted; text-underline-offset:.18em; text-decoration-thickness:2px; cursor:help }
